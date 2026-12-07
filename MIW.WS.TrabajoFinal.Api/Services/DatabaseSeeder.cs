@@ -109,7 +109,7 @@ namespace MIW.WS.TrabajoFinal.Api.Services
 
             await context.SaveChangesAsync(cancellationToken);
 
-            var mensaje = $"Carga inicial completada ({datos.Fecha}): {municipios.Count} municipios, {datos.Estaciones.Count} estaciones, {precios} precios.";
+            var mensaje = $"Carga inicial completada ({datos.Fecha:yyyy-MM-dd}): {municipios.Count} municipios, {datos.Estaciones.Count} estaciones, {precios} precios.";
             _logger.LogInformation("{Mensaje}", mensaje);
             await LoggingService.LogInfo(Task, mensaje);
         }

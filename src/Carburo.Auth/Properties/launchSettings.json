@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "Carburo.Auth": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "AuthService.svc?wsdl",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

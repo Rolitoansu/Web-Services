@@ -1,19 +1,145 @@
-﻿services:
-  data servicedataservice:
-    image: data servicedataservice
+# Carburo Asturias — microservicios
+#   docker compose up --build
+#
+#   Data API (REST)   http://localhost:5101/scalar
+#   Auth (SOAP)       http://localhost:5201/AuthService.svc?wsdl
+#   Logs API (REST)   http://localhost:5301/scalar
+#   SQL Server        localhost,1433 (sa / MSSQL_SA_PASSWORD)
+#
+# Variables: ver .env.example. Los valores por defecto son solo para desarrollo.
+
+name: carburo
+
+x-dotnet-env: &dotnet-env
+  ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+  DOTNET_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+  TZ: Europe/Madrid
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    # SQL Server solo publica imágenes x86-64. En Mac con Apple Silicon hay que activar en
+    # Docker Desktop: Settings > General > "Use Rosetta for x86_64/amd64 emulation".
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Carburo_Sa_2026!}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # Crea las 3 bases de datos y un login por servicio. Termina en cuanto acaba.
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Carburo_Sa_2026!}
+      DATA_DB_PASSWORD: ${DATA_DB_PASSWORD:-Data_Dev_2026!}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-Auth_Dev_2026!}
+      LOGS_DB_PASSWORD: ${LOGS_DB_PASSWORD:-Logs_Dev_2026!}
+    volumes:
+      - ./docker/sqlserver/init.sql:/init/init.sql:ro
+    entrypoint: ["/bin/bash", "-c", "/opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -i /init/init.sql"]
+    restart: "no"
+
+  logs-service:
     build:
       context: .
-      dockerfile: Data Service/Dockerfile
+      dockerfile: src/Carburo.Logs/Dockerfile
+    image: carburo/logs-service
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      <<: *dotnet-env
+      Kestrel__Endpoints__Http__Url: http://+:8080
+      ConnectionStrings__LogsDb: Server=sqlserver,1433;Database=CarburoLogs;User Id=carburo_logs;Password=${LOGS_DB_PASSWORD:-Logs_Dev_2026!};TrustServerCertificate=True
+      Jwt__Authority: http://auth-service:8080
+      Security__ApiKeys__data-service: ${DATA_LOGS_API_KEY:-dev-data-logs-key-change-me}
+      Security__ApiKeys__auth-service: ${AUTH_LOGS_API_KEY:-dev-auth-logs-key-change-me}
+      Security__ApiKeys__collector: ${COLLECTOR_LOGS_API_KEY:-dev-collector-logs-key-change-me}
+    ports:
+      - "5301:8080"
+    restart: unless-stopped
 
-  authentication serviceauthenticationservice:
-    image: authentication serviceauthenticationservice
+  auth-service:
     build:
       context: .
-      dockerfile: Authentication Service/Dockerfile
+      dockerfile: src/Carburo.Auth/Dockerfile
+    image: carburo/auth-service
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      logs-service:
+        condition: service_started
+    environment:
+      <<: *dotnet-env
+      Kestrel__Endpoints__Http__Url: http://+:8080
+      ConnectionStrings__AuthDb: Server=sqlserver,1433;Database=CarburoAuth;User Id=carburo_auth;Password=${AUTH_DB_PASSWORD:-Auth_Dev_2026!};TrustServerCertificate=True
+      Jwt__PrivateKeyPath: /app/keys/jwt-signing-key.pem
+      Admin__Email: ${ADMIN_EMAIL:-admin@carburo.local}
+      Admin__Password: ${ADMIN_PASSWORD:-Admin_Dev_2026}
+      RemoteLogging__Url: http://logs-service:8080
+      RemoteLogging__ApiKey: ${AUTH_LOGS_API_KEY:-dev-auth-logs-key-change-me}
+    volumes:
+      - auth-keys:/app/keys
+    ports:
+      - "5201:8080"
+    restart: unless-stopped
 
-  log servicelogservice:
-    image: log servicelogservice
+  data-service:
     build:
       context: .
-      dockerfile: Log Service/Dockerfile
+      dockerfile: src/Carburo.Data.Api/Dockerfile
+    image: carburo/data-service
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      logs-service:
+        condition: service_started
+      auth-service:
+        condition: service_started
+    environment:
+      <<: *dotnet-env
+      Kestrel__Endpoints__Http__Url: http://+:8080
+      Kestrel__Endpoints__Grpc__Url: http://+:8081
+      Grpc__Port: "8081"
+      ConnectionStrings__DataDb: Server=sqlserver,1433;Database=CarburoData;User Id=carburo_data;Password=${DATA_DB_PASSWORD:-Data_Dev_2026!};TrustServerCertificate=True
+      Jwt__Authority: http://auth-service:8080
+      Security__ApiKeys__collector: ${COLLECTOR_DATA_API_KEY:-dev-collector-key-change-me}
+      RemoteLogging__Url: http://logs-service:8080
+      RemoteLogging__ApiKey: ${DATA_LOGS_API_KEY:-dev-data-logs-key-change-me}
+    ports:
+      - "5101:8080"   # REST público. El 8081 (gRPC) solo es accesible dentro de la red de Docker.
+    restart: unless-stopped
 
+  collector:
+    build:
+      context: .
+      dockerfile: src/Carburo.Collector/Dockerfile
+    image: carburo/collector
+    depends_on:
+      data-service:
+        condition: service_started
+    environment:
+      <<: *dotnet-env
+      Collector__DataGrpcUrl: http://data-service:8081
+      Collector__DataApiKey: ${COLLECTOR_DATA_API_KEY:-dev-collector-key-change-me}
+      RemoteLogging__Url: http://logs-service:8080
+      RemoteLogging__ApiKey: ${COLLECTOR_LOGS_API_KEY:-dev-collector-logs-key-change-me}
+    restart: unless-stopped
+
+volumes:
+  sqlserver-data:
+  auth-keys:

@@ -1,0 +1,70 @@
+// Contrato gRPC entre Carburo.Collector (cliente) y Carburo.Data.Api (servidor).
+// El Collector NO accede a la base de datos de Data: le envía los datos y
+// Data es el único dueño de su persistencia.
+syntax = "proto3";
+
+package carburo.ingesta.v1;
+
+option csharp_namespace = "Carburo.Contracts.Ingesta.V1";
+
+service IngestaEstaciones {
+  // Inserta o actualiza (idempotente) un lote de estaciones con sus precios de una fecha.
+  // Ejecutarlo dos veces con los mismos datos no duplica nada.
+  rpc UpsertEstaciones (UpsertEstacionesRequest) returns (UpsertEstacionesReply);
+
+  // Devuelve la última fecha con precios guardados, para que el Collector
+  // sepa qué días históricos tiene que rellenar (backfill).
+  rpc GetEstadoIngesta (GetEstadoIngestaRequest) returns (GetEstadoIngestaReply);
+}
+
+message UpsertEstacionesRequest {
+  // Fecha de los precios en formato ISO 8601 (yyyy-MM-dd).
+  string fecha = 1;
+  repeated Estacion estaciones = 2;
+}
+
+message Estacion {
+  // IDEESS del Ministerio: clave natural de la estación.
+  int32 ext_code = 1;
+  string rotulo = 2;
+  string horario = 3;
+  string direccion = 4;
+  string localidad = 5;
+  string codigo_postal = 6;
+  int32 municipio_id = 7;
+  string municipio_nombre = 8;
+  double latitud = 9;
+  double longitud = 10;
+  // "D" (derecho), "I" (izquierdo) o "N" (no aplica).
+  string margen = 11;
+  // "dm" u "om".
+  string remision = 12;
+  // "P" (pública) o "R" (restringida).
+  string tipo_venta = 13;
+  double porcentaje_bioetanol = 14;
+  double porcentaje_ester_metilico = 15;
+  repeated CombustiblePrecio precios = 16;
+}
+
+message CombustiblePrecio {
+  // Código del combustible (p.ej. "G95E5", "GOA"). Debe existir en Data.
+  string combustible_codigo = 1;
+  // Precio en €/litro (o €/kg según combustible) con 3 decimales.
+  double precio = 2;
+}
+
+message UpsertEstacionesReply {
+  int32 estaciones_recibidas = 1;
+  int32 estaciones_creadas = 2;
+  int32 estaciones_actualizadas = 3;
+  int32 precios_guardados = 4;
+  repeated string combustibles_desconocidos = 5;
+}
+
+message GetEstadoIngestaRequest {}
+
+message GetEstadoIngestaReply {
+  // Última fecha con precios (yyyy-MM-dd) o vacío si la BD está vacía.
+  string ultima_fecha_precios = 1;
+  int32 total_estaciones = 2;
+}

@@ -1,0 +1,6 @@
+@MIW.WS.TrabajoFinal.Api_HostAddress = http://localhost:5101
+
+GET {{MIW.WS.TrabajoFinal.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

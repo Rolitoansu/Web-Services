@@ -12,8 +12,10 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+RequireSettings(builder.Configuration, "ConnectionStrings:DefaultConnection", "ApplicationSettings:LoggingEndPoint", "ApplicationSettings:LoggingApiKey", "ApplicationSettings:JwtSecret", "ApplicationSettings:AdminEmail", "ApplicationSettings:AdminPassword");
+
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
-builder.Services.AddDbContext<DataContext>(options => { if (connectionString.StartsWith("Server")) options.UseSqlServer(connectionString); else options.UseSqlite(connectionString); });
+builder.Services.AddDbContext<DataContext>(options => { if (connectionString.StartsWith("Server")) options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()); else options.UseSqlite(connectionString); });
 
 builder.Services.AddHttpContextAccessor();
 LoggingService.Initialize(builder.Configuration);
@@ -71,3 +73,14 @@ serviceMetadataBehavior.HttpGetEnabled = true;
 serviceMetadataBehavior.HttpsGetEnabled = true;
 
 app.Run();
+
+// Comprueba al arrancar que están todos los ajustes obligatorios (secretos y URLs).
+// En local salen de appsettings.Development.json; en Docker, de variables de entorno (.env).
+static void RequireSettings(IConfiguration configuration, params string[] keys)
+{
+    var missing = keys.Where(k => string.IsNullOrWhiteSpace(configuration[k])).ToList();
+    if (missing.Count > 0)
+        throw new InvalidOperationException(
+            "Faltan ajustes obligatorios: " + string.Join(", ", missing) +
+            ". Defínelos como variables de entorno (p.ej. ApplicationSettings__JwtSecret) o en appsettings.Development.json.");
+}

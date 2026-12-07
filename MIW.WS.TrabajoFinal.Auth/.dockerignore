@@ -28,3 +28,8 @@ README.md
 !.git/config
 !.git/packed-refs
 !.git/refs/heads/**
+# Secretos de desarrollo y BBDD locales: nunca dentro de la imagen
+**/appsettings.Development.json
+**/*.db
+**/*.db-shm
+**/*.db-wal

@@ -22,8 +22,10 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
+RequireSettings(builder.Configuration, "ConnectionStrings:DefaultConnection", "ApplicationSettings:SecurityEndPoint", "ApplicationSettings:LoggingEndPoint", "ApplicationSettings:LoggingApiKey");
+
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
-builder.Services.AddDbContext<DataContext>(options => { if (connectionString.StartsWith("Server")) options.UseSqlServer(connectionString); else options.UseSqlite(connectionString); });
+builder.Services.AddDbContext<DataContext>(options => { if (connectionString.StartsWith("Server")) options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()); else options.UseSqlite(connectionString); });
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<SecurityService>();
@@ -86,6 +88,11 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
+}
+
+// Swagger: siempre en Development; en Docker se activa con ApplicationSettings__EnableSwagger=true
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("ApplicationSettings:EnableSwagger"))
+{
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
@@ -109,3 +116,14 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+
+// Comprueba al arrancar que están todos los ajustes obligatorios (secretos y URLs).
+// En local salen de appsettings.Development.json; en Docker, de variables de entorno (.env).
+static void RequireSettings(IConfiguration configuration, params string[] keys)
+{
+    var missing = keys.Where(k => string.IsNullOrWhiteSpace(configuration[k])).ToList();
+    if (missing.Count > 0)
+        throw new InvalidOperationException(
+            "Faltan ajustes obligatorios: " + string.Join(", ", missing) +
+            ". Defínelos como variables de entorno (p.ej. ApplicationSettings__JwtSecret) o en appsettings.Development.json.");
+}

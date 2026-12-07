@@ -1,0 +1,119 @@
+# Despliegue completo:
+#   1) cp .env.example .env   y rellena los valores
+#   2) docker compose up --build -d
+#
+#   Logging (REST)  http://localhost:9090/swagger   https://localhost:9443
+#   Auth (SOAP)     http://localhost:9091/AuthService.svc?wsdl   https://localhost:9444
+#   Api (REST)      http://localhost:9092/swagger   https://localhost:9445
+#
+# Cada microservicio tiene su propio SQL Server (una base de datos por servicio).
+# Todos los secretos salen del fichero .env (no se sube a git): si falta uno, compose no arranca.
+
+name: miw-ws-trabajofinal
+
+x-sqlserver: &sqlserver
+  image: mcr.microsoft.com/mssql/server:2022-latest
+  # Solo hay imagen x86-64: en Mac con Apple Silicon, Docker Desktop la emula con Rosetta.
+  platform: linux/amd64
+  environment:
+    ACCEPT_EULA: "Y"
+    MSSQL_SA_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+  healthcheck:
+    test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" -b -o /dev/null"]
+    interval: 10s
+    timeout: 5s
+    retries: 30
+    start_period: 30s
+  restart: unless-stopped
+
+x-dotnet-env: &dotnet-env
+  ASPNETCORE_ENVIRONMENT: Production
+  ASPNETCORE_Kestrel__Certificates__Default__Password: ${CERTIFICATE_PASSWORD:?Define CERTIFICATE_PASSWORD en .env}
+  ApplicationSettings__EnableSwagger: ${ENABLE_SWAGGER:-true}
+  TZ: Europe/Madrid
+
+services:
+  # ---------------------------------------------------------------- Bases de datos
+  logging-db:
+    <<: *sqlserver
+    volumes:
+      - logging-db-data:/var/opt/mssql
+
+  auth-db:
+    <<: *sqlserver
+    volumes:
+      - auth-db-data:/var/opt/mssql
+
+  api-db:
+    <<: *sqlserver
+    volumes:
+      - api-db-data:/var/opt/mssql
+
+  # ---------------------------------------------------------------- Logging (REST)
+  logging:
+    build: ./MIW.WS.TrabajoFinal.Logging
+    image: miw.ws.trabajofinal.logging
+    depends_on:
+      logging-db:
+        condition: service_healthy
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__DefaultConnection: Server=logging-db,1433;Database=tf_logging_db;User Id=sa;Password=${DB_PASSWORD};Trust Server Certificate=True;Encrypt=False
+      ApplicationSettings__SecurityEndPoint: https://auth:443/AuthService.svc
+      ApplicationSettings__ApiKeys__api: ${API_LOGGING_KEY:?Define API_LOGGING_KEY en .env}
+      ApplicationSettings__ApiKeys__auth: ${AUTH_LOGGING_KEY:?Define AUTH_LOGGING_KEY en .env}
+    ports:
+      - "9090:80"
+      - "9443:443"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- Auth (SOAP)
+  auth:
+    build: ./MIW.WS.TrabajoFinal.Auth
+    image: miw.ws.trabajofinal.auth
+    depends_on:
+      auth-db:
+        condition: service_healthy
+      logging:
+        condition: service_started
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__DefaultConnection: Server=auth-db,1433;Database=tf_auth_db;User Id=sa;Password=${DB_PASSWORD};Trust Server Certificate=True;Encrypt=False
+      ApplicationSettings__EnableLogging: "true"
+      ApplicationSettings__LoggingEndPoint: https://logging:443/api/logs
+      ApplicationSettings__LoggingApiKey: ${AUTH_LOGGING_KEY}
+      ApplicationSettings__JwtSecret: ${JWT_SECRET:?Define JWT_SECRET en .env (mínimo 32 caracteres)}
+      ApplicationSettings__AdminEmail: ${ADMIN_EMAIL:?Define ADMIN_EMAIL en .env}
+      ApplicationSettings__AdminPassword: ${ADMIN_PASSWORD:?Define ADMIN_PASSWORD en .env}
+    ports:
+      - "9091:80"
+      - "9444:443"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- Api (REST)
+  api:
+    build: ./MIW.WS.TrabajoFinal.Api
+    image: miw.ws.trabajofinal.api
+    depends_on:
+      api-db:
+        condition: service_healthy
+      auth:
+        condition: service_started
+      logging:
+        condition: service_started
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__DefaultConnection: Server=api-db,1433;Database=tf_api_db;User Id=sa;Password=${DB_PASSWORD};Trust Server Certificate=True;Encrypt=False
+      ApplicationSettings__SecurityEndPoint: https://auth:443/AuthService.svc
+      ApplicationSettings__EnableLogging: "true"
+      ApplicationSettings__LoggingEndPoint: https://logging:443/api/logs
+      ApplicationSettings__LoggingApiKey: ${API_LOGGING_KEY}
+    ports:
+      - "9092:80"
+      - "9445:443"
+    restart: unless-stopped
+
+volumes:
+  logging-db-data:
+  auth-db-data:
+  api-db-data:

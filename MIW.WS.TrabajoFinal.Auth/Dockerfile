@@ -21,6 +21,6 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 ENV ASPNETCORE_URLS="https://+:443;http://+:80"
-ENV ASPNETCORE_Kestrel__Certificates__Default__Password="secreto"
+# La contraseña del certificado llega en tiempo de ejecución: ASPNETCORE_Kestrel__Certificates__Default__Password
 ENV ASPNETCORE_Kestrel__Certificates__Default__Path="certificate.pfx"
 ENTRYPOINT ["dotnet", "MIW.WS.TrabajoFinal.Auth.dll"]

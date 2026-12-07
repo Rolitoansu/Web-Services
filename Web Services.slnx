@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="compose.yaml" />
+  </Folder>
+  <Project Path="Authentication Service/Authentication Service.csproj" />
+  <Project Path="Data Service/Data Service.csproj" />
+  <Project Path="Log Service/Log Service.csproj" />
+</Solution>

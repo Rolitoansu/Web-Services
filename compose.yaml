@@ -1,5 +1,6 @@
 # Despliegue completo:
 #   1) cp .env.example .env   y rellena los valores
+#      Coloca el certificado HTTPS en ./certificate.pfx (o indica otra ruta en CERTIFICATE_PATH)
 #   2) docker compose up --build -d
 #
 #   Logging (REST)  http://localhost:9090/swagger   https://localhost:9443
@@ -26,6 +27,17 @@ x-sqlserver: &sqlserver
     retries: 30
     start_period: 30s
   restart: unless-stopped
+
+# Certificado HTTPS compartido por los 4 servicios. Cada servicio lo busca en ../certificate.pfx
+# (appsettings.json, relativo a /app) = /certificate.pfx dentro del contenedor.
+# Si el fichero no existe en el host, compose da error en lugar de crear una carpeta vacía.
+x-certificate: &certificate
+  type: bind
+  source: ${CERTIFICATE_PATH:-./certificate.pfx}
+  target: /certificate.pfx
+  read_only: true
+  bind:
+    create_host_path: false
 
 x-dotnet-env: &dotnet-env
   ASPNETCORE_ENVIRONMENT: Production
@@ -63,6 +75,8 @@ services:
       ApplicationSettings__SecurityEndPoint: https://auth:443/AuthService.svc
       ApplicationSettings__ApiKeys__api: ${API_LOGGING_KEY:?Define API_LOGGING_KEY en .env}
       ApplicationSettings__ApiKeys__auth: ${AUTH_LOGGING_KEY:?Define AUTH_LOGGING_KEY en .env}
+    volumes:
+      - *certificate
     ports:
       - "9090:80"
       - "9443:443"
@@ -86,6 +100,8 @@ services:
       ApplicationSettings__JwtSecret: ${JWT_SECRET:?Define JWT_SECRET en .env (mínimo 32 caracteres)}
       ApplicationSettings__AdminEmail: ${ADMIN_EMAIL:?Define ADMIN_EMAIL en .env}
       ApplicationSettings__AdminPassword: ${ADMIN_PASSWORD:?Define ADMIN_PASSWORD en .env}
+    volumes:
+      - *certificate
     ports:
       - "9091:80"
       - "9444:443"
@@ -109,6 +125,8 @@ services:
       ApplicationSettings__EnableLogging: "true"
       ApplicationSettings__LoggingEndPoint: https://logging:443/api/logs
       ApplicationSettings__LoggingApiKey: ${API_LOGGING_KEY}
+    volumes:
+      - *certificate
     ports:
       - "9092:80"
       - "9445:443"
@@ -127,6 +145,8 @@ services:
       <<: *dotnet-env
       ApplicationSettings__APIEndPoint: https://api:443/api/v1
       ApplicationSettings__SecurityEndPoint: https://auth:443/AuthService.svc
+    volumes:
+      - *certificate
     ports:
       - "9093:80"
       - "9446:443"

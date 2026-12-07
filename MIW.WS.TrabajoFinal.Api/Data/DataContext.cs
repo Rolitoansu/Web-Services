@@ -11,6 +11,7 @@ namespace MIW.WS.TrabajoFinal.Api.Data
         public DbSet<Municipio> Municipios => Set<Municipio>();
         public DbSet<Combustible> Combustibles => Set<Combustible>();
         public DbSet<PrecioCombustible> Precios => Set<PrecioCombustible>();
+        public DbSet<Favorito> Favoritos => Set<Favorito>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -29,6 +30,14 @@ namespace MIW.WS.TrabajoFinal.Api.Data
                 e.Property(p => p.Precio).HasPrecision(6, 3);
                 // SQLite no sabe ordenar por decimal: en local se guarda como REAL.
                 if (Database.IsSqlite()) e.Property(p => p.Precio).HasConversion<double>();
+            });
+
+            modelBuilder.Entity<Favorito>(e =>
+            {
+                e.HasKey(f => new { f.UserId, f.EstacionDeServicioId });
+                // Al borrar una estación desaparece de los favoritos de todos los usuarios.
+                e.HasOne(f => f.EstacionDeServicio).WithMany()
+                    .HasForeignKey(f => f.EstacionDeServicioId).OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<Combustible>(e =>

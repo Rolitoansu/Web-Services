@@ -29,6 +29,7 @@ namespace MIW.WS.TrabajoFinal.Auth.Services
                 options.Timeout = TimeSpan.FromSeconds(3);
                 var restClient = new RestClient(options);
                 var request = new RestRequest("", Method.Post);
+                request.AddHeader("X-Api-Key", _configuration.GetValue<string>("ApplicationSettings:LoggingApiKey") ?? string.Empty);
                 ExpandoObject jsonData = new ExpandoObject();
                 jsonData.TryAdd("Service", string.Format(@"{0}://{1}{2}", httpRequest.Scheme, httpRequest.Host, httpRequest.PathBase.Value));
                 jsonData.TryAdd("Resource", httpRequest.Path.Value + httpRequest.QueryString.Value);

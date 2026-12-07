@@ -1,6 +1,10 @@
 using MIW.WS.TrabajoFinal.Logging.Data;
+using MIW.WS.TrabajoFinal.Logging.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +26,48 @@ builder.Services.AddOpenApi(options =>
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
 builder.Services.AddDbContext<DataContext>(options => { if (connectionString.StartsWith("Server")) options.UseSqlServer(connectionString); else options.UseSqlite(connectionString); });
 
+builder.Services.AddSingleton<ApiKeyService>();
+builder.Services.AddSingleton<SecurityService>();
+
+// Consultar logs exige token de Admin, validado contra el servicio Auth (SOAP) como en el Api.
+// Enviar logs (POST) exige la API key del servicio emisor (cabecera X-Api-Key).
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).
+ AddJwtBearer(options =>
+ {
+     options.Events = new JwtBearerEvents
+     {
+         OnMessageReceived = async context =>
+         {
+             var token = context.Request.Headers.Authorization.FirstOrDefault()?.Split(" ").Last();
+             if (string.IsNullOrEmpty(token))
+             {
+                 context.NoResult();
+                 return;
+             }
+
+             var securityService = context.HttpContext.RequestServices.GetRequiredService<SecurityService>();
+             var claims = await securityService.ValidateTokenAsync(token);
+             if (claims != null)
+             {
+                 var claimsIdentity = new ClaimsIdentity(claims, JwtBearerDefaults.AuthenticationScheme, ClaimTypes.Name, ClaimTypes.Role);
+                 context.Principal = new ClaimsPrincipal(claimsIdentity);
+                 context.Success();
+             }
+             else
+             {
+                 context.Fail("Invalid token!!");
+             }
+         }
+     };
+
+     options.TokenValidationParameters = new TokenValidationParameters
+     {
+         ValidateIssuer = false,
+         ValidateAudience = false,
+         ValidateLifetime = false,
+         ValidateIssuerSigningKey = false
+     };
+ });
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
@@ -42,6 +88,7 @@ using (var serviceScope = app.Services.GetRequiredService<IServiceScopeFactory>(
     context.Database.EnsureCreated();
 }
 
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();

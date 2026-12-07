@@ -38,6 +38,49 @@ namespace MIW.WS.TrabajoFinal.Auth.Payloads
         [DataMember(Order = 2)] public string Name { get; set; } = string.Empty;
         [DataMember(Order = 3)] public string Email { get; set; } = string.Empty;
         [DataMember(Order = 4)] public string Role { get; set; } = string.Empty;
+        [DataMember(Order = 5)] public DateTime CreatedAt { get; set; }
+    }
+
+    [DataContract(Namespace = SoapNamespace.Value)]
+    public class ListUsersRequest
+    {
+        [DataMember(Order = 1)] public int Page { get; set; } = 1;
+        [DataMember(Order = 2)] public int Limit { get; set; } = 20;
+        /// <summary>Opcional: texto contenido en el nombre o el email.</summary>
+        [DataMember(Order = 3)] public string? Search { get; set; }
+        /// <summary>Opcional: User o Admin.</summary>
+        [DataMember(Order = 4)] public string? Role { get; set; }
+    }
+
+    [DataContract(Namespace = SoapNamespace.Value)]
+    public class UserPage
+    {
+        [DataMember(Order = 1)] public List<UserResponse> Items { get; set; } = new();
+        [DataMember(Order = 2)] public int Page { get; set; }
+        [DataMember(Order = 3)] public int Limit { get; set; }
+        [DataMember(Order = 4)] public int TotalItems { get; set; }
+        [DataMember(Order = 5)] public int TotalPages { get; set; }
+    }
+
+    [DataContract(Namespace = SoapNamespace.Value)]
+    public class ChangeRoleRequest
+    {
+        [DataMember(IsRequired = true, Order = 1)] public long UserId { get; set; }
+        /// <summary>User o Admin.</summary>
+        [DataMember(IsRequired = true, Order = 2)] public string Role { get; set; } = string.Empty;
+    }
+
+    [DataContract(Namespace = SoapNamespace.Value)]
+    public class DeleteUserRequest
+    {
+        [DataMember(IsRequired = true, Order = 1)] public long UserId { get; set; }
+    }
+
+    [DataContract(Namespace = SoapNamespace.Value)]
+    public class OperationResult
+    {
+        [DataMember(Order = 1)] public bool Success { get; set; } = true;
+        [DataMember(Order = 2)] public string Message { get; set; } = string.Empty;
     }
 
     [DataContract(Namespace = SoapNamespace.Value)]

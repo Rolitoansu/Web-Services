@@ -4,10 +4,10 @@
 # Conserva red, certificados, configuración y volúmenes de compose.yaml.
 services:
   api:
-    image: ghcr.io/rolitoansu/web-services/api:${IMAGE_TAG:?Define IMAGE_TAG en .env con el tag de la release}
+    image: ghcr.io/rolitoansu/miw.ws.trabajofinal.api:${IMAGE_TAG:?Define IMAGE_TAG en .env con el tag de la release}
   auth:
-    image: ghcr.io/rolitoansu/web-services/auth:${IMAGE_TAG:?Define IMAGE_TAG en .env con el tag de la release}
+    image: ghcr.io/rolitoansu/miw.ws.trabajofinal.auth:${IMAGE_TAG:?Define IMAGE_TAG en .env con el tag de la release}
   logging:
-    image: ghcr.io/rolitoansu/web-services/logging:${IMAGE_TAG:?Define IMAGE_TAG en .env con el tag de la release}
+    image: ghcr.io/rolitoansu/miw.ws.trabajofinal.logging:${IMAGE_TAG:?Define IMAGE_TAG en .env con el tag de la release}
   web:
-    image: ghcr.io/rolitoansu/web-services/web:${IMAGE_TAG:?Define IMAGE_TAG en .env con el tag de la release}
+    image: ghcr.io/rolitoansu/miw.ws.trabajofinal.web:${IMAGE_TAG:?Define IMAGE_TAG en .env con el tag de la release}

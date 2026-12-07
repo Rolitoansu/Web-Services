@@ -47,7 +47,7 @@ jobs:
         id: image
         shell: bash
         env:
-          REPOSITORY: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           SERVICE: ${{ matrix.service }}
         run: |
@@ -55,7 +55,7 @@ jobs:
             echo 'Use a valid Docker tag for the release, for example v1.0.0.' >&2
             exit 1
           fi
-          echo "name=ghcr.io/${REPOSITORY,,}/$SERVICE" >> "$GITHUB_OUTPUT"
+          echo "name=ghcr.io/${OWNER,,}/miw.ws.trabajofinal.$SERVICE" >> "$GITHUB_OUTPUT"
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v3

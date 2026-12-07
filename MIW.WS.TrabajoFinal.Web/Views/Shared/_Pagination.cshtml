@@ -1,0 +1,31 @@
+@model PaginationModel
+@if (Model.TotalPages > 1)
+{
+    var start = Math.Max(1, Model.Page - 2);
+    var end = Math.Min(Model.TotalPages, Model.Page + 2);
+    string Url(int p) => ConPagina(Context.Request, p);
+
+    <nav class="pagination" aria-label="Paginación">
+        <ul class="pagination-list">
+            <li><a class="pagination-link" href="@Url(1)" aria-disabled="@(Model.Page == 1 ? "true" : "false")">Primera</a></li>
+            <li><a class="pagination-link" href="@Url(Math.Max(1, Model.Page - 1))" aria-disabled="@(Model.Page == 1 ? "true" : "false")">←</a></li>
+            @if (start > 1)
+            {
+                <li><span aria-hidden="true">…</span></li>
+            }
+            @for (var i = start; i <= end; i++)
+            {
+                <li>
+                    <a class="pagination-link @(i == Model.Page ? "is-current" : "")" href="@Url(i)"
+                       aria-current="@(i == Model.Page ? "page" : null)">@i</a>
+                </li>
+            }
+            @if (end < Model.TotalPages)
+            {
+                <li><span aria-hidden="true">…</span></li>
+            }
+            <li><a class="pagination-link" href="@Url(Math.Min(Model.TotalPages, Model.Page + 1))" aria-disabled="@(Model.Page == Model.TotalPages ? "true" : "false")">→</a></li>
+            <li><a class="pagination-link" href="@Url(Model.TotalPages)" aria-disabled="@(Model.Page == Model.TotalPages ? "true" : "false")">Última</a></li>
+        </ul>
+    </nav>
+}

@@ -1,0 +1,36 @@
+@Api_HostAddress = http://localhost:9092
+# Token de admin: operación SOAP Login de MIW.WS.TrabajoFinal.Auth (http://localhost:9091/AuthService.svc)
+@token = pega-aqui-el-token
+
+### Listar estaciones con gasóleo A, de más barata a más cara
+GET {{Api_HostAddress}}/api/v1/gas-stations?fuelId=6&sort=price-asc&page=1&limit=20
+
+### Detalle de una estación (precios vigentes)
+GET {{Api_HostAddress}}/api/v1/gas-stations/1
+
+### Municipios
+GET {{Api_HostAddress}}/api/v1/municipalities?sort=name-asc&search=gij
+
+### Combustibles
+GET {{Api_HostAddress}}/api/v1/fuels
+
+### Crear estación [admin]
+POST {{Api_HostAddress}}/api/v1/gas-stations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "GASOLINERA NUEVA",
+  "address": "CALLE EJEMPLO, 1",
+  "locality": "OVIEDO",
+  "postalCode": "33001",
+  "municipalityId": 3456,
+  "latitude": 43.36,
+  "longitude": -5.84,
+  "schedule": "L-D: 24H",
+  "prices": [ { "fuelId": 6, "price": 1.399 } ]
+}
+
+### Eliminar estación [admin]
+DELETE {{Api_HostAddress}}/api/v1/gas-stations/1
+Authorization: Bearer {{token}}

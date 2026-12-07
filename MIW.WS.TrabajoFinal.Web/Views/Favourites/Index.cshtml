@@ -1,0 +1,58 @@
+@model FavouritesViewModel
+@{
+    ViewData["Title"] = "Estaciones favoritas";
+    ViewData["Page"] = "eessFav";
+    ViewData["BodyClass"] = "favorites-page";
+}
+<div class="favorites-content">
+    <nav class="breadcrumbs" aria-label="Migas de pan">
+        <a href="/">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <a href="/perfil">Perfil</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Estaciones favoritas</span>
+    </nav>
+
+    <div class="favorites-heading">
+        <div>
+            <h1>Tus estaciones favoritas</h1>
+            <p>Consulta de un vistazo las estaciones en las que repostas habitualmente.</p>
+        </div>
+        @if (Model.Result.TotalItems > 0)
+        {
+            <form method="get" class="inline-form">
+                <div>
+                    <label for="sort">Ordenar por</label>
+                    <select id="sort" name="sort" data-autosubmit>
+                        <option value="name-asc" selected="@(Model.Sort == "name-asc")">Nombre (A-Z)</option>
+                        <option value="name-desc" selected="@(Model.Sort == "name-desc")">Nombre (Z-A)</option>
+                        <option value="added-desc" selected="@(Model.Sort == "added-desc")">Añadidas recientemente</option>
+                        <option value="added-asc" selected="@(Model.Sort == "added-asc")">Añadidas hace más tiempo</option>
+                    </select>
+                </div>
+                <noscript><button type="submit">Ordenar</button></noscript>
+            </form>
+        }
+    </div>
+
+    <main class="favorites-list">
+        <div>
+            @if (Model.Result.TotalItems == 0)
+            {
+                <section class="favorite-empty-state">
+                    <div>@Icon("heart")</div>
+                    <div>
+                        <h2>Aún no tienes estaciones favoritas</h2>
+                        <p>Pulsa el corazón de cualquier estación para guardarla aquí.</p>
+                    </div>
+                    <a class="button button-primary" href="/estaciones-de-servicio"><span>Buscar estaciones</span></a>
+                </section>
+            }
+            @foreach (var favourite in Model.Result.Items)
+            {
+                <partial name="_StationCard" model="new StationCardModel(favourite.GasStation, true)" />
+            }
+        </div>
+        <partial name="_Pagination" model="new PaginationModel(Model.Result.Page, Model.Result.TotalPages)" />
+    </main>
+</div>

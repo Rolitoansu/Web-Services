@@ -1,0 +1,55 @@
+@model LogInModel
+@{
+    ViewData["Title"] = "Inicio de sesión";
+    ViewData["BodyClass"] = "auth-page";
+}
+<main>
+    <div class="auth-layout">
+        <div class="auth-card">
+            <div class="auth-intro">
+                <h1>Bienvenido de nuevo</h1>
+                <p>Inicia sesión para gestionar tus estaciones favoritas</p>
+            </div>
+
+            @if (ViewBag.Expired == true)
+            {
+                <div class="form-info">@Icon("info")<p>Tu sesión ha caducado. Vuelve a iniciar sesión para continuar.</p></div>
+            }
+
+            <form method="post" action="/login" novalidate asp-antiforgery="true">
+                <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div>
+                    <label asp-for="Email">Correo electrónico</label>
+                    <div class="input-with-icon">
+                        @Icon("mail", "icon input-icon")
+                        <input asp-for="Email" autocomplete="email" placeholder="tu@correo.com" />
+                    </div>
+                    <p class="form-error" asp-validation-for="Email"></p>
+                </div>
+                <div>
+                    <label asp-for="Password">Contraseña</label>
+                    <div class="input-with-icon">
+                        @Icon("lock", "icon input-icon")
+                        <input asp-for="Password" id="password-input" autocomplete="current-password" placeholder="Tu contraseña" />
+                        <button type="button" class="password-toggle" data-password-toggle aria-controls="password-input"
+                                aria-label="Mostrar contraseña" data-show-label="Mostrar contraseña" data-hide-label="Ocultar contraseña">
+                            <svg data-eye-open class="icon" focusable="false" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="/images/icons.svg#eye"></use></svg>
+                            <svg data-eye-closed class="icon is-hidden" focusable="false" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="/images/icons.svg#eye-off"></use></svg>
+                        </button>
+                    </div>
+                    <p class="form-error" asp-validation-for="Password"></p>
+                </div>
+                <button class="button-primary" type="submit">Iniciar sesión</button>
+            </form>
+
+            <p class="auth-alternative">
+                <span>¿No tienes cuenta?</span>
+                <a href="/registro">Regístrate aquí</a>
+            </p>
+        </div>
+    </div>
+</main>
+@section Scripts {
+    <script src="~/js/password.js" asp-append-version="true"></script>
+}

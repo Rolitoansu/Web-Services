@@ -1,0 +1,74 @@
+@model AdminMunicipalitiesViewModel
+@{
+    ViewData["Title"] = "Municipios";
+    ViewData["Page"] = "adminMunicipios";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<main class="page-content">
+    <nav class="breadcrumbs" aria-label="Migas de pan">
+        <a href="/">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <span>Administración</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Municipios</span>
+    </nav>
+
+    <div class="page-heading">
+        <div>
+            <h1>Municipios</h1>
+            <p>@Model.Result.TotalItems municipios. Solo se pueden eliminar los que no tienen estaciones.</p>
+        </div>
+        <form method="get" class="inline-form">
+            <div>
+                <label for="search">Buscar</label>
+                <input id="search" name="search" value="@Model.Search" placeholder="Nombre del municipio" />
+            </div>
+            <button type="submit">Buscar</button>
+        </form>
+    </div>
+
+    <form method="post" action="/admin/municipios" class="surface-card padded inline-form" style="margin-bottom: 1.25rem" asp-antiforgery="true">
+        <div>
+            <label for="new-name">Nuevo municipio</label>
+            <input id="new-name" name="name" required maxlength="100" placeholder="Nombre" />
+        </div>
+        <button type="submit" class="button-primary">Añadir municipio</button>
+    </form>
+
+    <div class="surface-card table-scroll">
+        <table>
+            <thead>
+                <tr><th scope="col">Id</th><th scope="col">Nombre</th><th scope="col">Estaciones</th><th scope="col">Acciones</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Result.Items)
+                {
+                    <tr>
+                        <td>@m.Id</td>
+                        <td>
+                            <form method="post" action="/admin/municipios/@m.Id/editar" class="inline-form" asp-antiforgery="true">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <input name="name" value="@m.Name" required maxlength="100" aria-label="Nombre de @m.Name" />
+                                <button type="submit">Guardar</button>
+                            </form>
+                        </td>
+                        <td><a href="/estaciones-de-servicio?municipalityId=@m.Id">@m.GasStationCount</a></td>
+                        <td>
+                            <form method="post" action="/admin/municipios/@m.Id/eliminar" data-confirm="¿Eliminar el municipio @m.Name?" asp-antiforgery="true">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="button-danger" disabled="@(m.GasStationCount > 0)"
+                                        title="@(m.GasStationCount > 0 ? "Tiene estaciones: no se puede eliminar" : "Eliminar")">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Result.TotalItems == 0)
+                {
+                    <tr><td colspan="4">No hay municipios con esa búsqueda.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pagination" model="new PaginationModel(Model.Result.Page, Model.Result.TotalPages)" />
+</main>

@@ -1,0 +1,120 @@
+@model GasStationDetailViewModel
+@{
+    var s = Model.Station;
+    var abierta = HorarioHelper.EstaAbierta(s.Schedule);
+    var coordenadas = $"{s.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)},{s.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+    ViewData["Title"] = s.Name;
+    ViewData["Page"] = "eess";
+    ViewData["BodyClass"] = "station-detail-page";
+}
+<main class="station-detail-layout">
+    <nav class="breadcrumbs" aria-label="Migas de pan">
+        <a href="/">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <a href="/estaciones-de-servicio">Estaciones de servicio</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">@s.Name</span>
+    </nav>
+
+    <!-- Resumen y favoritos -->
+    <section class="station-overview" aria-labelledby="station-title">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            @await Html.PartialAsync("_FavouriteButton", (s.Id, Model.IsFavourite, ""))
+        }
+        <header class="station-overview-header">
+            <div class="station-primary-info">
+                <div class="station-brand-icon" aria-hidden="true">@Icon("fuel-pump")</div>
+                <div>
+                    <div class="station-heading">
+                        <h1 id="station-title">@s.Name</h1>
+                        <span><span>Id</span> @s.Id</span>
+                    </div>
+                    <address class="station-address">
+                        @Icon("map-pin")
+                        <div>
+                            <p>@s.Address</p>
+                            <p>@s.Locality (@s.PostalCode)</p>
+                            <p>@s.Municipality.Name, Asturias</p>
+                        </div>
+                    </address>
+                </div>
+                <div class="station-summary-status">
+                    @if (abierta is not null)
+                    {
+                        <div class="station-status @(abierta == true ? "is-open" : "is-closed")">
+                            <span class="station-status-icon" aria-hidden="true"></span>
+                            <span>@(abierta == true ? "Abierta ahora" : "Cerrada ahora")</span>
+                        </div>
+                    }
+                    <p class="station-hours">
+                        @Icon("clock")
+                        <span>@s.Schedule</span>
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <div class="admin-actions">
+            <a class="button" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=@coordenadas">@Icon("map") Ver en Google Maps</a>
+            <a class="button" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=@s.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)&mlon=@s.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)#map=17/@coordenadas.Replace(",", "/")">@Icon("map-pin") OpenStreetMap</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="button" href="/estaciones-de-servicio/@s.Id/editar">@Icon("pencil") Editar</a>
+                <form method="post" action="/estaciones-de-servicio/@s.Id/eliminar" data-confirm="¿Eliminar la estación «@s.Name» y todo su histórico de precios?" asp-antiforgery="true">
+                    <button type="submit" class="button button-danger">Eliminar</button>
+                </form>
+            }
+        </div>
+    </section>
+
+    <div class="station-detail-columns">
+        <div class="station-detail-sections">
+            <!-- Precios actuales -->
+            <section class="available-fuels" aria-labelledby="station-fuels-title">
+                <header class="section-heading">
+                    @Icon("fuel-pump")
+                    <h2 id="station-fuels-title">Precios actuales</h2>
+                </header>
+                @if (s.Prices.Count > 0)
+                {
+                    <ul class="fuel-card-list">
+                        @foreach (var p in s.Prices)
+                        {
+                            <li class="fuel-card">
+                                <span>@p.FuelName</span>
+                                <strong>@Precio(p.Price)</strong>
+                                <small>@Fecha(p.Date)</small>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p>Esta estación no tiene precios registrados.</p>
+                }
+            </section>
+        </div>
+
+        <!-- Datos técnicos -->
+        <aside class="station-aside" aria-label="Datos técnicos">
+            <section class="technical-card">
+                <header><h2>Datos técnicos</h2></header>
+                <dl>
+                    <div><dt>Tipo de venta</dt><dd>@Venta(s.SaleType)</dd></div>
+                    <div><dt>Margen de la vía</dt><dd>@Margen(s.Margin)</dd></div>
+                    <div><dt>Remisión de datos</dt><dd>@Remision(s.Remission)</dd></div>
+                    <div><dt>Coordenadas</dt><dd>@coordenadas</dd></div>
+                    <div><dt>Última actualización</dt><dd>@s.LastUpdate.ToString("dd/MM/yyyy HH:mm")</dd></div>
+                    @if (s.ExtCode is int ext)
+                    {
+                        <div><dt>Código del Ministerio</dt><dd>@ext</dd></div>
+                    }
+                </dl>
+            </section>
+            <div class="station-notice">
+                <p>Los precios proceden del Ministerio o de la última actualización de un administrador. Confírmalos en la estación antes de repostar.</p>
+            </div>
+        </aside>
+    </div>
+</main>

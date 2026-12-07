@@ -1,0 +1,13 @@
+@model (int StationId, bool IsFavourite, string ExtraCss)
+@* Botón del corazón: añade o quita la estación de favoritas y vuelve a la misma página *@
+<form method="post" action="/perfil/estaciones-de-servicio/favoritas/@Model.StationId" asp-antiforgery="true">
+    <input type="hidden" name="isFavourite" value="@(Model.IsFavourite ? "true" : "false")" />
+    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+    <button type="submit"
+            class="favorite-button @Model.ExtraCss"
+            aria-pressed="@(Model.IsFavourite ? "true" : "false")"
+            aria-label="@(Model.IsFavourite ? "Quitar de favoritas" : "Añadir a favoritas")"
+            title="@(Model.IsFavourite ? "Quitar de favoritas" : "Añadir a favoritas")">
+        @Icon("heart", Model.IsFavourite ? "icon favorita-activa" : "icon favorita-inactiva")
+    </button>
+</form>

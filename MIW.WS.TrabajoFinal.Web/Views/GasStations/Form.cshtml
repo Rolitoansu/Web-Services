@@ -1,0 +1,126 @@
+@model GasStationFormModel
+@{
+    var esNueva = Model.Id is null;
+    ViewData["Title"] = esNueva ? "Nueva estación" : "Editar estación";
+    ViewData["Page"] = "eess";
+    var municipios = (List<Municipality>)ViewBag.Municipalities;
+    var action = esNueva ? "/estaciones-de-servicio/nueva" : $"/estaciones-de-servicio/{Model.Id}/editar";
+}
+<main class="page-content">
+    <nav class="breadcrumbs" aria-label="Migas de pan">
+        <a href="/">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <a href="/estaciones-de-servicio">Estaciones de servicio</a>
+        <span aria-hidden="true">/</span>
+        @if (!esNueva)
+        {
+            <a href="/estaciones-de-servicio/@Model.Id">@Model.Name</a>
+            <span aria-hidden="true">/</span>
+        }
+        <span aria-current="page">@ViewData["Title"]</span>
+    </nav>
+
+    <div class="page-heading">
+        <div>
+            <h1>@ViewData["Title"]</h1>
+            <p>@(esNueva ? "Da de alta una estación de servicio que no aparece en los datos del Ministerio." : "Modifica los datos de la estación. Los precios que indiques se registran con fecha de hoy.")</p>
+        </div>
+    </div>
+
+    <form method="post" action="@action" class="surface-card padded" novalidate asp-antiforgery="true">
+        <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="span-all">
+                <label asp-for="Name">Rótulo</label>
+                <input asp-for="Name" placeholder="Ej. REPSOL" />
+                <span asp-validation-for="Name" class="form-error"></span>
+            </div>
+            <div class="span-all">
+                <label asp-for="Address">Dirección</label>
+                <input asp-for="Address" placeholder="Ej. CALLE URÍA, 1" />
+                <span asp-validation-for="Address" class="form-error"></span>
+            </div>
+            <div>
+                <label asp-for="Locality">Localidad</label>
+                <input asp-for="Locality" />
+                <span asp-validation-for="Locality" class="form-error"></span>
+            </div>
+            <div>
+                <label asp-for="PostalCode">Código postal</label>
+                <input asp-for="PostalCode" inputmode="numeric" maxlength="5" />
+                <span asp-validation-for="PostalCode" class="form-error"></span>
+            </div>
+            <div>
+                <label asp-for="MunicipalityId">Municipio</label>
+                <select asp-for="MunicipalityId">
+                    <option value="0">Selecciona un municipio</option>
+                    @foreach (var m in municipios)
+                    {
+                        <option value="@m.Id" selected="@(m.Id == Model.MunicipalityId)">@m.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="MunicipalityId" class="form-error"></span>
+            </div>
+            <div>
+                <label asp-for="Latitude">Latitud</label>
+                <input asp-for="Latitude" type="text" inputmode="decimal" value="@Model.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                <span asp-validation-for="Latitude" class="form-error"></span>
+            </div>
+            <div>
+                <label asp-for="Longitude">Longitud</label>
+                <input asp-for="Longitude" type="text" inputmode="decimal" value="@Model.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                <span asp-validation-for="Longitude" class="form-error"></span>
+            </div>
+            <div class="span-all">
+                <label asp-for="Schedule">Horario</label>
+                <input asp-for="Schedule" placeholder="Ej. L-V: 06:00-22:00; S: 08:00-14:00" />
+                <small>Formato del Ministerio: «L-D: 24H», «L-V: 06:00-22:00; S: 08:00-14:00»…</small>
+                <span asp-validation-for="Schedule" class="form-error"></span>
+            </div>
+            <div>
+                <label asp-for="SaleType">Tipo de venta</label>
+                <select asp-for="SaleType">
+                    <option value="P">Venta al público</option>
+                    <option value="R">Venta restringida a socios</option>
+                </select>
+            </div>
+            <div>
+                <label asp-for="Margin">Margen de la vía</label>
+                <select asp-for="Margin">
+                    <option value="D">Derecho</option>
+                    <option value="I">Izquierdo</option>
+                    <option value="N">No aplica</option>
+                </select>
+            </div>
+            <div>
+                <label asp-for="Remission">Remisión de datos</label>
+                <select asp-for="Remission">
+                    <option value="dm">Directa al Ministerio (DM)</option>
+                    <option value="om">Otros medios (OM)</option>
+                </select>
+            </div>
+        </div>
+
+        <h2>Precios (€)</h2>
+        <p class="field-help">Deja en blanco los combustibles que la estación no vende.</p>
+        <div class="form-grid">
+            @for (var i = 0; i < Model.Prices.Count; i++)
+            {
+                <div>
+                    <input type="hidden" asp-for="Prices[i].FuelId" />
+                    <input type="hidden" asp-for="Prices[i].FuelName" />
+                    <label asp-for="Prices[i].Price">@Model.Prices[i].FuelName</label>
+                    <input asp-for="Prices[i].Price" type="text" inputmode="decimal" placeholder="—"
+                           value="@(Model.Prices[i].Price?.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture))" />
+                    <span asp-validation-for="Prices[i].Price" class="form-error"></span>
+                </div>
+            }
+        </div>
+
+        <div class="admin-actions" style="margin-top: 1.25rem">
+            <button type="submit" class="button-primary">@(esNueva ? "Crear estación" : "Guardar cambios")</button>
+            <a class="button" href="@(esNueva ? "/estaciones-de-servicio" : $"/estaciones-de-servicio/{Model.Id}")">Cancelar</a>
+        </div>
+    </form>
+</main>

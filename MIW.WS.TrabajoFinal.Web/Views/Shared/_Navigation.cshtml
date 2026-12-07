@@ -1,0 +1,15 @@
+@{
+    var page = ViewData["Page"] as string;
+    string Current(string p) => page == p ? "nav-link is-current" : "nav-link";
+}
+<a class="@Current("inicio")" href="/">Inicio</a>
+<a class="@Current("eess")" href="/estaciones-de-servicio">Estaciones de servicio</a>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a class="@Current("eessFav")" href="/perfil/estaciones-de-servicio/favoritas">Estaciones favoritas</a>
+}
+@if (User.IsInRole("Admin"))
+{
+    <a class="@Current("adminUsuarios")" href="/admin/usuarios">Usuarios</a>
+    <a class="@Current("adminMunicipios")" href="/admin/municipios">Municipios</a>
+}

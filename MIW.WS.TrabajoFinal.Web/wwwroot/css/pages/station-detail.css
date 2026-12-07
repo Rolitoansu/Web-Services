@@ -1,0 +1,645 @@
+.station-detail-layout {
+    display: block;
+    width: 100%;
+    max-width: 88rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+.station-overview,
+.station-detail-layout > .station-detail-columns > .station-detail-sections > .price-history,
+.station-aside > .technical-card {
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    position: relative;
+}
+
+.station-detail-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 0.8fr);
+    align-items: start;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.station-detail-sections,
+.station-aside {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+}
+
+.station-detail-sections {
+    display: contents;
+}
+
+.station-detail-sections > .available-fuels {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.station-detail-sections > .price-history {
+    grid-column: 1;
+    min-width: 0;
+    margin-top: 0;
+}
+
+.station-aside {
+    grid-column: 2;
+    min-width: 0;
+}
+
+.station-overview-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.station-primary-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    min-width: 0;
+    width: 100%;
+}
+
+.station-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.station-heading h1 {
+    margin: 0;
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+}
+
+.station-heading > span {
+    padding: 0.2rem 0.45rem;
+    border-radius: var(--radius-small);
+    color: var(--color-muted);
+    background: #f2ece7;
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+.station-address {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-block: 0.5rem 0;
+    color: var(--color-muted);
+}
+
+.station-address p {
+    margin-bottom: 0.2rem;
+}
+
+.station-address p:first-child {
+    color: var(--color-ink);
+    font-weight: 650;
+}
+
+.station-summary-status {
+    display: grid;
+    justify-items: end;
+    align-content: start;
+    gap: 0.5rem;
+    margin-left: auto;
+    text-align: right;
+}
+
+.station-brand-icon {
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: 0 0 3.5rem;
+    place-items: center;
+    border-radius: var(--radius-medium);
+    color: var(--color-primary-text);
+    background: var(--color-primary-soft);
+}
+
+.station-brand-icon .icon {
+    width: 2rem;
+    height: 2rem;
+}
+
+.station-overview > .favorite-button {
+    position: absolute;
+    z-index: 2;
+    top: 0.75rem;
+    right: 0.75rem;
+    color: var(--color-error);
+    background: var(--color-error-soft);
+}
+
+.station-overview > .station-overview-header {
+    padding-right: 3.5rem;
+}
+
+.station-overview .station-primary-info {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+}
+
+.favorite-button {
+    display: grid;
+    width: 2.9rem;
+    min-width: 2.9rem;
+    min-height: 2.9rem;
+    place-items: center;
+    border-radius: 50%;
+}
+
+.favorite-button .icon {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.station-address > .icon {
+    flex: 0 0 auto;
+    margin-top: 0.2rem;
+    color: var(--color-primary-text);
+}
+
+.station-overview .station-status-and-hours,
+.station-overview .station-state-and-hours {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.station-overview .station-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-background);
+}
+
+.station-overview .station-status.is-open {
+    color: var(--color-success);
+    background: var(--color-success-soft);
+}
+
+.station-overview .station-status.is-closed {
+    color: var(--color-error);
+    background: var(--color-error-soft);
+}
+
+.station-overview .station-status-icon:not(.icon) {
+    font-size: 0;
+}
+
+.station-overview .station-status-icon:not(.icon)::before {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.station-overview .station-hours {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    color: var(--color-muted);
+}
+
+.station-overview .station-hours .icon {
+    width: 1.2rem;
+    height: 1.2rem;
+    color: var(--color-primary-text);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.station-detail-page .section-heading > .icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--color-primary-text);
+}
+
+.station-detail-page .section-heading h2 {
+    margin: 0;
+}
+
+.price-history > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.price-history > header > div {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.price-history > header > div > .icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--color-primary-text);
+}
+
+.price-history > header h2 {
+    margin: 0;
+}
+
+.price-history form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.price-history input[type="date"] {
+    width: auto;
+}
+
+.technical-card > header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.technical-card > header > .icon {
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--color-primary-text);
+}
+
+.fuel-card {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    flex: 0 1 auto;
+    min-width: min(100%, 9rem);
+    max-width: 100%;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-background);
+    text-align: center;
+}
+
+.fuel-card strong {
+    color: var(--color-primary-text);
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.fuel-card span:last-child {
+    color: var(--color-primary-text);
+    font-size: 1.35rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.station-aside .technical-card {
+    padding: 1rem;
+}
+
+.station-aside .station-notice {
+    padding: 1rem;
+    border: 1px solid #c7ddec;
+    border-radius: var(--radius-medium);
+}
+
+.fuel-card-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-block: 1rem 0;
+}
+
+.station-detail-sections > section {
+    margin-top: 0;
+}
+
+.technical-card h2 {
+    margin: 0;
+}
+
+.station-notice {
+    color: var(--color-info);
+    background: var(--color-info-soft);
+}
+
+.station-detail-page table {
+    min-width: 36rem;
+}
+
+.station-detail-page .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+}
+
+.station-location-panel {
+    margin-top: 1.5rem;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    background: var(--color-background);
+}
+
+.station-location-panel .section-heading h2 {
+    font-size: 1.15rem;
+}
+
+.station-location-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1.5rem 2rem;
+    margin-block: 1.25rem;
+}
+
+.station-location-panel p {
+    margin: 0;
+}
+
+.station-location-panel .station-location-label {
+    margin-bottom: 0.65rem;
+    color: var(--color-ink);
+    font-weight: 650;
+}
+
+.station-distance-feedback {
+    min-height: 5.75rem;
+    color: var(--color-muted);
+    line-height: 1.6;
+}
+
+.station-distance-value {
+    display: block;
+    margin-block: -0.25rem 0.25rem;
+    color: var(--color-primary-text);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.station-distance-loading,
+.station-distance-retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.station-distance-loading .icon {
+    color: var(--color-primary-text);
+    animation: icon-spin 1s linear infinite;
+}
+
+.station-distance-retry {
+    margin-top: 0.75rem;
+}
+
+.station-distance-retry:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.station-location-coordinates {
+    padding-left: 2rem;
+    border-left: 1px solid var(--color-border);
+}
+
+.station-location-coordinates dl {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0;
+}
+
+.station-location-coordinates dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+}
+
+.station-location-coordinates dt {
+    color: var(--color-muted);
+}
+
+.station-location-coordinates dd {
+    margin: 0;
+    color: var(--color-ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.station-location-navigation {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.station-location-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.station-location-navigation > p {
+    max-width: 60ch;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .station-distance-loading .icon {
+        animation: none;
+    }
+}
+
+@media (max-width: 40rem) {
+    .station-location-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .station-location-coordinates {
+        padding: 1rem 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .station-location-links {
+        width: 100%;
+    }
+
+    .station-location-links .button {
+        flex: 1 1 12rem;
+    }
+
+    .station-location-navigation > p {
+        max-width: none;
+    }
+}
+
+@media (max-width: 56rem) {
+    .station-overview .station-primary-info {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .station-overview .station-summary-status {
+        grid-column: 1 / -1;
+        gap: 0.5rem;
+    }
+
+    .station-detail-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .station-detail-sections > .available-fuels,
+    .station-detail-sections > .price-history,
+    .station-aside {
+        grid-column: 1;
+    }
+
+    .station-primary-info {
+        flex-wrap: wrap;
+    }
+
+    .station-summary-status {
+        justify-items: start;
+        text-align: left;
+        margin-left: 0;
+        padding-right: 0;
+    }
+
+    .station-overview-header,
+    .price-history > header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+
+.station-detail-layout address {
+    font-style: normal;
+}
+
+.station-detail-layout .fuel-card-list {
+    padding: 0;
+    list-style: none;
+}
+
+.station-detail-layout .technical-card h2 {
+    font-size: 1.1rem;
+}
+
+.station-detail-layout .technical-card dl {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+}
+
+.station-detail-layout .technical-card dt {
+    color: var(--color-muted);
+    font-weight: 600;
+}
+
+.station-detail-layout .technical-card dd {
+    margin: 0.3rem 0 0;
+}
+
+.station-detail-layout .technical-card meter {
+    display: block;
+    width: 100%;
+    height: 0.75rem;
+    accent-color: var(--color-primary);
+}
+
+.station-detail-layout .price-history form {
+    flex-wrap: wrap;
+}
+
+.station-detail-layout .station-overview > [role="alert"] {
+    margin-top: 1rem;
+}
+
+/* Márgenes de escritorio en pasos de 16 px. */
+@media (min-width: 56rem) {
+    .station-detail-layout {
+        padding-inline: 4rem;
+    }
+}
+
+@media (min-width: 72rem) {
+    .station-detail-layout {
+        padding-inline: 7rem;
+    }
+}
+
+@media (min-width: 96rem) {
+    .station-detail-layout {
+        padding-inline: 9rem;
+    }
+}
+
+.station-detail-layout .composition-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.station-detail-layout .composition-percentage {
+    flex-shrink: 0;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.station-detail-layout .technical-card meter::-webkit-meter-bar {
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-border);
+}
+
+.station-detail-layout .technical-card meter::-webkit-meter-optimum-value {
+    border-radius: 999px;
+    background: var(--color-primary);
+}
+
+.station-detail-layout .technical-card meter::-moz-meter-bar {
+    border-radius: 999px;
+    background: var(--color-primary);
+}
+
+.station-overview > .favorite-button .favorita-inactiva {
+    color: var(--color-error);
+}
+
+.station-overview > header .station-heading h1 {
+    overflow-wrap: anywhere;
+}

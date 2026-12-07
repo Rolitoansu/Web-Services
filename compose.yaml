@@ -5,6 +5,7 @@
 #   Logging (REST)  http://localhost:9090/swagger   https://localhost:9443
 #   Auth (SOAP)     http://localhost:9091/AuthService.svc?wsdl   https://localhost:9444
 #   Api (REST)      http://localhost:9092/swagger   https://localhost:9445
+#   Web (frontend)  http://localhost:9093           https://localhost:9446
 #
 # Cada microservicio tiene su propio SQL Server (una base de datos por servicio).
 # Todos los secretos salen del fichero .env (no se sube a git): si falta uno, compose no arranca.
@@ -111,6 +112,24 @@ services:
     ports:
       - "9092:80"
       - "9445:443"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- Web (frontend MVC)
+  web:
+    build: ./MIW.WS.TrabajoFinal.Web
+    image: miw.ws.trabajofinal.web
+    depends_on:
+      api:
+        condition: service_started
+      auth:
+        condition: service_started
+    environment:
+      <<: *dotnet-env
+      ApplicationSettings__APIEndPoint: https://api:443/api/v1
+      ApplicationSettings__SecurityEndPoint: https://auth:443/AuthService.svc
+    ports:
+      - "9093:80"
+      - "9446:443"
     restart: unless-stopped
 
 volumes:

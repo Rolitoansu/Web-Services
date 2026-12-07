@@ -1,0 +1,59 @@
+@model StationCardModel
+@{
+    var s = Model.Station;
+    var abierta = HorarioHelper.EstaAbierta(s.Schedule);
+}
+<article class="station-card">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        @await Html.PartialAsync("_FavouriteButton", (s.Id, Model.IsFavourite, "station-favorite-button"))
+    }
+    <a href="/estaciones-de-servicio/@s.Id">
+        <div>
+            <header class="station-summary">
+                <div class="station-name">
+                    @Icon("fuel-pump")
+                    <h3>@s.Name</h3>
+                </div>
+            </header>
+
+            <div class="station-location">
+                <address>
+                    @Icon("map-pin")
+                    <div>
+                        <p>@s.Address</p>
+                        <p>@s.Locality, @s.PostalCode</p>
+                        <p>@s.Municipality.Name, Asturias</p>
+                    </div>
+                </address>
+
+                <div class="station-state-and-hours">
+                    @if (abierta is not null)
+                    {
+                        <div class="station-status @(abierta == true ? "is-open" : "is-closed")">
+                            <span class="station-status-icon" aria-hidden="true"></span>
+                            <span>@(abierta == true ? "Abierta" : "Cerrada")</span>
+                        </div>
+                    }
+                    <div class="station-hours-row">
+                        @Icon("clock")
+                        <span>@s.Schedule</span>
+                    </div>
+                </div>
+            </div>
+
+            @if (s.Price is decimal precio)
+            {
+                <div class="station-prices">
+                    <p>Precio actual</p>
+                    <div>
+                        <div class="station-price">
+                            <span>@Model.FuelName</span>
+                            <strong>@Precio(precio)</strong>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </a>
+</article>

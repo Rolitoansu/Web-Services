@@ -1,0 +1,63 @@
+using Newtonsoft.Json;
+using RestSharp;
+using System.Dynamic;
+
+namespace MIW.WS.TrabajoFinal.Auth.Services
+{
+    /// <summary>
+    /// Envía logs al servicio de Logging (POST ApplicationSettings:LoggingEndPoint).
+    /// Si el servicio de logs no responde, el error se ignora: nunca debe tumbar la petición.
+    /// </summary>
+    public class LoggingService
+    {
+        private static IConfiguration _configuration = null!;
+
+        public static void Initialize(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        private static async Task<RestResponse> PostLog(HttpRequest httpRequest, string message, LogLevel level)
+        {
+            if (!_configuration.GetValue<bool>("ApplicationSettings:EnableLogging"))
+                return new RestResponse();
+
+            try
+            {
+                var options = new RestClientOptions(_configuration.GetValue<string>("ApplicationSettings:LoggingEndPoint") ?? throw new ArgumentNullException("Mandatory parameter", "ApplicationSettings:LoggingEndPoint"));
+                options.RemoteCertificateValidationCallback = (sender, certificate, chain, sslPolicyErrors) => true;
+                options.Timeout = TimeSpan.FromSeconds(3);
+                var restClient = new RestClient(options);
+                var request = new RestRequest("", Method.Post);
+                ExpandoObject jsonData = new ExpandoObject();
+                jsonData.TryAdd("Service", string.Format(@"{0}://{1}{2}", httpRequest.Scheme, httpRequest.Host, httpRequest.PathBase.Value));
+                jsonData.TryAdd("Resource", httpRequest.Path.Value + httpRequest.QueryString.Value);
+                jsonData.TryAdd("Method", httpRequest.Method);
+                jsonData.TryAdd("Message", message);
+                jsonData.TryAdd("Level", level.ToString());
+                request.AddJsonBody(JsonConvert.SerializeObject(jsonData));
+                return await restClient.ExecuteAsync(request);
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"No se pudo enviar el log: {ex.Message}");
+                return new RestResponse();
+            }
+        }
+
+        public static Task<RestResponse> LogInfo(HttpRequest httpRequest, string message = "Information message")
+        {
+            return PostLog(httpRequest, message, LogLevel.Information);
+        }
+
+        public static Task<RestResponse> LogWarning(HttpRequest httpRequest, string message = "Warning message")
+        {
+            return PostLog(httpRequest, message, LogLevel.Warning);
+        }
+
+        public static Task<RestResponse> LogError(HttpRequest httpRequest, string message = "Error message")
+        {
+            return PostLog(httpRequest, message, LogLevel.Error);
+        }
+    }
+}

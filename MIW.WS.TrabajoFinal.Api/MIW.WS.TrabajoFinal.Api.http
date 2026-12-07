@@ -1,6 +1,11 @@
-@MIW.WS.TrabajoFinal.Api_HostAddress = http://localhost:5101
+@Api_HostAddress = http://localhost:9092
 
-GET {{MIW.WS.TrabajoFinal.Api_HostAddress}}/weatherforecast/
+GET {{Api_HostAddress}}/api/estaciones?page=1&pageSize=20
+Accept: application/json
+
+###
+
+GET {{Api_HostAddress}}/api/estaciones/1
 Accept: application/json
 
 ###

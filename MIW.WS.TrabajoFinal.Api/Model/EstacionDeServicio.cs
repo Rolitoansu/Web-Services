@@ -4,8 +4,8 @@ namespace MIW.WS.TrabajoFinal.Api.Model
     {
         public int EstacionDeServicioId { get; set; }
 
-        /// <summary>IDEESS del Ministerio (único).</summary>
-        public int ExtCode { get; set; }
+        /// <summary>IDEESS del Ministerio (único). Nulo en las estaciones creadas por un administrador.</summary>
+        public int? ExtCode { get; set; }
 
         public string Rotulo { get; set; } = string.Empty;
         public string Horario { get; set; } = string.Empty;

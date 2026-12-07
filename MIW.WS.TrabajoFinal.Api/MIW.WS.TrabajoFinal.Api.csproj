@@ -31,12 +31,6 @@
     <!-- Cliente SOAP para validar tokens contra el servicio Auth -->
     <PackageReference Include="System.ServiceModel.Http" Version="8.1.2" />
     <PackageReference Include="System.ServiceModel.Primitives" Version="8.1.2" />
-    <!-- Servidor gRPC para recibir los datos del Collector -->
-    <PackageReference Include="Grpc.AspNetCore" Version="2.85.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Protobuf Include="Protos\ingesta.proto" GrpcServices="Server" />
   </ItemGroup>
 
   <ItemGroup>

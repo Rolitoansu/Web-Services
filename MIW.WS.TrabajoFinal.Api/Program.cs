@@ -1,5 +1,4 @@
 using MIW.WS.TrabajoFinal.Api.Data;
-using MIW.WS.TrabajoFinal.Api.Grpc;
 using MIW.WS.TrabajoFinal.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +8,6 @@ using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
-builder.Services.AddGrpc();
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer((document, context, cancellationToken) =>
@@ -29,6 +27,9 @@ builder.Services.AddDbContext<DataContext>(options => { if (connectionString.Sta
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<SecurityService>();
+// Carga inicial de la BD con los datos del Ministerio (solo si está vacía)
+builder.Services.AddSingleton<MitmaService>();
+builder.Services.AddHostedService<DatabaseSeeder>();
 LoggingService.Initialize(builder.Configuration);
 
 // Roles: sin token = no autenticado; token válido con rol "User" o "Admin".
@@ -107,5 +108,4 @@ app.Use(async (context, next) =>
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGrpcService<IngestaGrpcService>();
 app.Run();

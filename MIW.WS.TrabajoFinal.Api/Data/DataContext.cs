@@ -27,6 +27,8 @@ namespace MIW.WS.TrabajoFinal.Api.Data
             {
                 e.HasIndex(p => new { p.EstacionDeServicioId, p.CombustibleId, p.Fecha }).IsUnique();
                 e.Property(p => p.Precio).HasPrecision(6, 3);
+                // SQLite no sabe ordenar por decimal: en local se guarda como REAL.
+                if (Database.IsSqlite()) e.Property(p => p.Precio).HasConversion<double>();
             });
 
             modelBuilder.Entity<Combustible>(e =>

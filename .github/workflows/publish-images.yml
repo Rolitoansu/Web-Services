@@ -31,9 +31,17 @@ jobs:
     steps:
       - name: Checkout release
         uses: actions/checkout@v4
+        env:
+          # checkout initializes an empty repository before fetching; this repo uses SHA-256.
+          GIT_DEFAULT_HASH: sha256
         with:
           ref: ${{ github.event.release.tag_name }}
           persist-credentials: false
+
+      - name: Verify repository object format
+        shell: bash
+        run: |
+          test "$(git rev-parse --show-object-format)" = "sha256"
 
       - name: Prepare image name
         id: image

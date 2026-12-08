@@ -123,7 +123,7 @@ services:
       - "9445:443"
     restart: unless-stopped
 
-  # Web (Vue + Nginx)
+  # Web (Vue)
   web:
     build: ./MIW.WS.TrabajoFinal.Web
     image: ghcr.io/rolitoansu/miw.ws.trabajofinal.web:${IMAGE_TAG:-latest}
@@ -131,9 +131,8 @@ services:
       api:
         condition: service_started
     environment:
-      API_URL: http://api
-      CERTIFICATE_PASSWORD: ${CERTIFICATE_PASSWORD}
-      TZ: Europe/Madrid
+      <<: *dotnet-env
+      ReverseProxy__Clusters__api__Destinations__api__Address: http://api
     volumes:
       - *certificate
     ports:

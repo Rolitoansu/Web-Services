@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_Kestrel__Certificates__Default__Password": "secreto"
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "http://localhost:9093"
+    }
+  },
+  "$schema": "https://json.schemastore.org/launchsettings.json"
+}

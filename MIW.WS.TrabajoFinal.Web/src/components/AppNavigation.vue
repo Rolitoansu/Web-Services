@@ -9,5 +9,6 @@ import { auth } from '../auth'
     <template v-if="auth.isAdmin">
         <RouterLink class="nav-link" active-class="is-current" to="/admin/usuarios">Usuarios</RouterLink>
         <RouterLink class="nav-link" active-class="is-current" to="/admin/municipios">Municipios</RouterLink>
+        <RouterLink class="nav-link" active-class="is-current" to="/admin/logs">Logs</RouterLink>
     </template>
 </template>

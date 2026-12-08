@@ -1,7 +1,12 @@
-# Despliegue completo:
-#   1) cp .env.example .env   y rellena los valores
-#      Coloca el certificado HTTPS en ./certificate.pfx (o indica otra ruta en CERTIFICATE_PATH)
-#   2) docker compose up --build -d
+# Sirve para las dos cosas:
+#
+#   Desplegar con las imágenes publicadas (no necesita el código: basta este fichero, .env y certificate.pfx)
+#       docker compose pull && docker compose up -d --no-build
+#
+#   Compilar desde el código y arrancar
+#       docker compose up --build -d
+#
+# IMAGE_TAG en .env elige la versión publicada (por defecto, latest).
 #
 #   Logging (REST)  http://localhost:9090/swagger   https://localhost:9443
 #   Auth (SOAP)     http://localhost:9091/AuthService.svc?wsdl   https://localhost:9444
@@ -65,7 +70,7 @@ services:
   # ---------------------------------------------------------------- Logging (REST)
   logging:
     build: ./MIW.WS.TrabajoFinal.Logging
-    image: miw.ws.trabajofinal.logging
+    image: ghcr.io/rolitoansu/miw.ws.trabajofinal.logging:${IMAGE_TAG:-latest}
     depends_on:
       logging-db:
         condition: service_healthy
@@ -85,7 +90,7 @@ services:
   # ---------------------------------------------------------------- Auth (SOAP)
   auth:
     build: ./MIW.WS.TrabajoFinal.Auth
-    image: miw.ws.trabajofinal.auth
+    image: ghcr.io/rolitoansu/miw.ws.trabajofinal.auth:${IMAGE_TAG:-latest}
     depends_on:
       auth-db:
         condition: service_healthy
@@ -110,7 +115,7 @@ services:
   # ---------------------------------------------------------------- Api (REST)
   api:
     build: ./MIW.WS.TrabajoFinal.Api
-    image: miw.ws.trabajofinal.api
+    image: ghcr.io/rolitoansu/miw.ws.trabajofinal.api:${IMAGE_TAG:-latest}
     depends_on:
       api-db:
         condition: service_healthy
@@ -135,7 +140,7 @@ services:
   # ---------------------------------------------------------------- Web (frontend MVC)
   web:
     build: ./MIW.WS.TrabajoFinal.Web
-    image: miw.ws.trabajofinal.web
+    image: ghcr.io/rolitoansu/miw.ws.trabajofinal.web:${IMAGE_TAG:-latest}
     depends_on:
       api:
         condition: service_started

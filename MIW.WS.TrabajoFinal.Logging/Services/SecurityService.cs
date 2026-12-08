@@ -7,10 +7,6 @@ using MIW.WS.TrabajoFinal.Logging.Services.Soap;
 
 namespace MIW.WS.TrabajoFinal.Logging.Services
 {
-    /// <summary>
-    /// Valida los tokens llamando a la operación SOAP ValidateToken del servicio Auth
-    /// (ApplicationSettings:SecurityEndPoint).
-    /// </summary>
     public class SecurityService
     {
         private readonly IConfiguration _configuration;
@@ -30,7 +26,7 @@ namespace MIW.WS.TrabajoFinal.Logging.Services
                 : new BasicHttpBinding(BasicHttpSecurityMode.None);
 
             var factory = new ChannelFactory<IAuthService>(binding, new EndpointAddress(endpoint));
-            // Certificados autofirmados entre contenedores (como en el resto de llamadas internas).
+            // Certificados autofirmados entre contenedores
             factory.Credentials.ServiceCertificate.SslCertificateAuthentication = new X509ServiceCertificateAuthentication
             {
                 CertificateValidationMode = X509CertificateValidationMode.None,

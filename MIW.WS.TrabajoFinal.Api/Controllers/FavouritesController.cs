@@ -8,7 +8,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MIW.WS.TrabajoFinal.Api.Controllers
 {
-    /// <summary>Estaciones favoritas del usuario autenticado (rol User o Admin).</summary>
     [Route("api/v1/users/favourites/gas-stations")]
     [Authorize]
     public class FavouritesController : ApiControllerBase
@@ -51,7 +50,7 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
         }
 
         // POST: api/v1/users/favourites/gas-stations/5
-        // Idempotente: 201 si se añade, 200 si ya era favorita, 404 si la estación no existe.
+        // 201 si se añade, 200 si ya era favorita
         [HttpPost("{gasStationId}")]
         public async Task<IActionResult> AddFavourite(int gasStationId)
         {

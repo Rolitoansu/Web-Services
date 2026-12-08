@@ -23,7 +23,6 @@ namespace MIW.WS.TrabajoFinal.Auth.Soap
 
         private HttpContext HttpContext => _httpContextAccessor.HttpContext!;
 
-        // Cada operación usa el DataContext del scope de su propia petición HTTP.
         private DataContext Context => HttpContext.RequestServices.GetRequiredService<DataContext>();
 
         public async Task<UserResponse> RegisterAsync(RegisterRequest request)
@@ -74,8 +73,7 @@ namespace MIW.WS.TrabajoFinal.Auth.Soap
                 return new TokenValidation { IsValid = false };
             }
 
-            // Nombre, email y rol se devuelven desde la BD (no desde el token): así un usuario
-            // borrado pierde el acceso y un cambio de rol se aplica en la siguiente petición.
+            // Los datos salen de la BD para que un cambio de rol o un borrado se aplique al momento
             return new TokenValidation
             {
                 IsValid = true,
@@ -86,8 +84,6 @@ namespace MIW.WS.TrabajoFinal.Auth.Soap
                 Expiration = user.Value.Expiration
             };
         }
-
-        // ===================== Administración (solo Admin) =====================
 
         public async Task<UserPage> ListUsersAsync(ListUsersRequest request)
         {
@@ -148,9 +144,6 @@ namespace MIW.WS.TrabajoFinal.Auth.Soap
             return new OperationResult { Message = $"Usuario {user.Id} eliminado." };
         }
 
-        // ===================== Helpers =====================
-
-        /// <summary>Usuario (de la BD) al que pertenece un token válido, o null.</summary>
         private async Task<(User User, DateTime Expiration)?> UsuarioDelTokenAsync(string? token)
         {
             if (string.IsNullOrWhiteSpace(token)) return null;
@@ -166,7 +159,6 @@ namespace MIW.WS.TrabajoFinal.Auth.Soap
             return (user, expiration);
         }
 
-        /// <summary>Exige la cabecera "Authorization: Bearer token" de un usuario con rol Admin.</summary>
         private async Task<User> RequireAdminAsync()
         {
             var header = HttpContext.Request.Headers.Authorization.ToString();

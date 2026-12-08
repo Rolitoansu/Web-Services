@@ -1,6 +1,5 @@
 namespace MIW.WS.TrabajoFinal.Api.Model
 {
-    /// <summary>Histórico: un precio por estación, combustible y día.</summary>
     public class PrecioCombustible
     {
         public long PrecioCombustibleId { get; set; }

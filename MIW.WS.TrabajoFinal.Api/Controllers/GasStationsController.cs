@@ -40,7 +40,7 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             if (municipalityId.HasValue) query = query.Where(e => e.MunicipioId == municipalityId);
             if (fuelId.HasValue) query = query.Where(e => e.Precios.Any(p => p.CombustibleId == fuelId));
 
-            // Precio vigente = el de la fecha más reciente para ese combustible
+            // Precio vigente: el de la fecha más reciente
             var fid = fuelId ?? 0;
             var rows = query.Select(e => new
             {
@@ -168,7 +168,7 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             e.TipoVenta = r.SaleType ?? "P";
             e.UltimaActualizacion = DateTime.Now;
 
-            // Los precios enviados se registran con fecha de hoy (si ya hay uno de hoy, se sustituye).
+            // Los precios se guardan con la fecha de hoy
             var hoy = DateOnly.FromDateTime(DateTime.Now);
             foreach (var p in r.Prices ?? [])
             {

@@ -1,0 +1,150 @@
+@import url("styles.css");
+
+.app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.app-shell > :not(.site-header, .site-footer, .flash) {
+    flex: 1 0 auto;
+}
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+}
+
+.admin-actions form {
+    margin: 0;
+}
+
+.button-danger {
+    color: var(--color-error) !important;
+    border-color: var(--color-error) !important;
+}
+
+.page-content {
+    width: min(100%, var(--content-width));
+    margin-inline: auto;
+    padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem;
+}
+
+.page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.page-heading h1 {
+    margin: 0;
+}
+
+.page-heading p {
+    margin: .25rem 0 0;
+    color: var(--color-muted);
+}
+
+.surface-card.padded {
+    padding: 1.25rem;
+}
+
+.inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: end;
+}
+
+.inline-form > div {
+    display: grid;
+    gap: .25rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+}
+
+.form-grid > div {
+    display: grid;
+    gap: .35rem;
+}
+
+.form-grid .span-all {
+    grid-column: 1 / -1;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.badge {
+    display: inline-block;
+    padding: .1rem .55rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+    background: var(--color-secondary-soft);
+    color: var(--color-secondary);
+}
+
+.badge-admin {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-text);
+}
+
+.profile-list {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+}
+
+.profile-list div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.profile-list dt {
+    color: var(--color-muted);
+}
+
+.profile-list dd {
+    margin: 0;
+    font-weight: 650;
+}
+
+.flash {
+    width: min(100%, var(--content-width));
+    margin: 1rem auto 0;
+    padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.station-price-highlight {
+    color: var(--color-primary-text);
+    font-size: 1.15rem;
+}
+
+.cheapest-group + .cheapest-group {
+    margin-top: 1.5rem;
+}
+
+.form-actions,
+.add-form {
+    margin: 1.25rem 0;
+}
+
+.station-list {
+    display: grid;
+    gap: 1rem;
+}

@@ -62,7 +62,7 @@ app.UseServiceModel(serviceBuilder =>
     serviceBuilder.AddService<AuthService>(options =>
         options.DebugBehavior.IncludeExceptionDetailInFaults = app.Environment.IsDevelopment());
     serviceBuilder.AddServiceEndpoint<AuthService, IAuthService>(new BasicHttpBinding(BasicHttpSecurityMode.None), "/AuthService.svc");
-    // El endpoint HTTPS solo se registra si el servicio escucha por HTTPS (en Docker sí; en local depende del perfil)
+    // Endpoint HTTPS solo si el servicio escucha por HTTPS
     if ((app.Configuration["urls"] ?? string.Empty).Contains("https://"))
         serviceBuilder.AddServiceEndpoint<AuthService, IAuthService>(new BasicHttpBinding(BasicHttpSecurityMode.Transport), "/AuthService.svc");
 });
@@ -74,8 +74,6 @@ serviceMetadataBehavior.HttpsGetEnabled = true;
 
 app.Run();
 
-// Comprueba al arrancar que están todos los ajustes obligatorios (secretos y URLs).
-// En local salen de appsettings.Development.json; en Docker, de variables de entorno (.env).
 static void RequireSettings(IConfiguration configuration, params string[] keys)
 {
     var missing = keys.Where(k => string.IsNullOrWhiteSpace(configuration[k])).ToList();

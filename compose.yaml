@@ -1,26 +1,15 @@
-# Sirve para las dos cosas:
+# Desplegar con las imágenes publicadas: docker compose pull && docker compose up -d --no-build
+# Compilar desde el código:             docker compose up --build -d
 #
-#   Desplegar con las imágenes publicadas (no necesita el código: basta este fichero, .env y certificate.pfx)
-#       docker compose pull && docker compose up -d --no-build
-#
-#   Compilar desde el código y arrancar
-#       docker compose up --build -d
-#
-# IMAGE_TAG en .env elige la versión publicada (por defecto, latest).
-#
-#   Logging (REST)  http://localhost:9090/swagger   https://localhost:9443
-#   Auth (SOAP)     http://localhost:9091/AuthService.svc?wsdl   https://localhost:9444
-#   Api (REST)      http://localhost:9092/swagger   https://localhost:9445
-#   Web (frontend)  http://localhost                https://localhost
-#
-# Cada microservicio tiene su propio SQL Server (una base de datos por servicio).
-# Todos los secretos salen del fichero .env (no se sube a git): si falta uno, compose no arranca.
+#   Web       http://localhost
+#   Api       http://localhost:9092/swagger
+#   Auth      http://localhost:9091/AuthService.svc?wsdl
+#   Logging   http://localhost:9090/swagger
 
 name: miw-ws-trabajofinal
 
 x-sqlserver: &sqlserver
   image: mcr.microsoft.com/mssql/server:2022-latest
-  # Solo hay imagen x86-64: en Mac con Apple Silicon, Docker Desktop la emula con Rosetta.
   platform: linux/amd64
   environment:
     ACCEPT_EULA: "Y"
@@ -33,9 +22,6 @@ x-sqlserver: &sqlserver
     start_period: 30s
   restart: unless-stopped
 
-# Certificado HTTPS compartido por los 4 servicios. Cada servicio lo busca en ../certificate.pfx
-# (appsettings.json, relativo a /app) = /certificate.pfx dentro del contenedor.
-# Si el fichero no existe en el host, compose da error en lugar de crear una carpeta vacía.
 x-certificate: &certificate
   type: bind
   source: ${CERTIFICATE_PATH:-./certificate.pfx}
@@ -51,7 +37,7 @@ x-dotnet-env: &dotnet-env
   TZ: Europe/Madrid
 
 services:
-  # ---------------------------------------------------------------- Bases de datos
+  # Bases de datos
   logging-db:
     <<: *sqlserver
     volumes:
@@ -67,7 +53,7 @@ services:
     volumes:
       - api-db-data:/var/opt/mssql
 
-  # ---------------------------------------------------------------- Logging (REST)
+  # Logging (REST)
   logging:
     build: ./MIW.WS.TrabajoFinal.Logging
     image: ghcr.io/rolitoansu/miw.ws.trabajofinal.logging:${IMAGE_TAG:-latest}
@@ -87,7 +73,7 @@ services:
       - "9443:443"
     restart: unless-stopped
 
-  # ---------------------------------------------------------------- Auth (SOAP)
+  # Auth (SOAP)
   auth:
     build: ./MIW.WS.TrabajoFinal.Auth
     image: ghcr.io/rolitoansu/miw.ws.trabajofinal.auth:${IMAGE_TAG:-latest}
@@ -112,7 +98,7 @@ services:
       - "9444:443"
     restart: unless-stopped
 
-  # ---------------------------------------------------------------- Api (REST)
+  # Api (REST)
   api:
     build: ./MIW.WS.TrabajoFinal.Api
     image: ghcr.io/rolitoansu/miw.ws.trabajofinal.api:${IMAGE_TAG:-latest}
@@ -137,19 +123,17 @@ services:
       - "9445:443"
     restart: unless-stopped
 
-  # ---------------------------------------------------------------- Web (frontend MVC)
+  # Web (Vue + Nginx)
   web:
     build: ./MIW.WS.TrabajoFinal.Web
     image: ghcr.io/rolitoansu/miw.ws.trabajofinal.web:${IMAGE_TAG:-latest}
     depends_on:
       api:
         condition: service_started
-      auth:
-        condition: service_started
     environment:
-      <<: *dotnet-env
-      ApplicationSettings__APIEndPoint: https://api/api/v1
-      ApplicationSettings__SecurityEndPoint: https://auth/AuthService.svc
+      API_URL: http://api
+      CERTIFICATE_PASSWORD: ${CERTIFICATE_PASSWORD}
+      TZ: Europe/Madrid
     volumes:
       - *certificate
     ports:

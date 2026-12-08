@@ -4,10 +4,6 @@ using System.Dynamic;
 
 namespace MIW.WS.TrabajoFinal.Auth.Services
 {
-    /// <summary>
-    /// Envía logs al servicio de Logging (POST ApplicationSettings:LoggingEndPoint).
-    /// Si el servicio de logs no responde, el error se ignora: nunca debe tumbar la petición.
-    /// </summary>
     public class LoggingService
     {
         private static IConfiguration _configuration = null!;

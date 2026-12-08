@@ -29,13 +29,12 @@ builder.Services.AddDbContext<DataContext>(options => { if (connectionString.Sta
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<SecurityService>();
-// Carga inicial de la BD con los datos del Ministerio (solo si está vacía)
+// Carga inicial desde el Ministerio si la BD está vacía
 builder.Services.AddSingleton<MitmaService>();
 builder.Services.AddHostedService<DatabaseSeeder>();
 LoggingService.Initialize(builder.Configuration);
 
-// Roles: sin token = no autenticado; token válido con rol "User" o "Admin".
-// El token se valida preguntando al servicio Auth (SOAP) en cada petición.
+// El token se valida contra el servicio Auth (SOAP) en cada petición
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).
  AddJwtBearer(options =>
  {
@@ -46,7 +45,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).
              var token = context.Request.Headers.Authorization.FirstOrDefault()?.Split(" ").Last();
              if (string.IsNullOrEmpty(token))
              {
-                 // Petición anónima: solo podrá acceder a los endpoints [AllowAnonymous].
                  context.NoResult();
                  return;
              }
@@ -90,7 +88,6 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 }
 
-// Swagger: siempre en Development; en Docker se activa con ApplicationSettings__EnableSwagger=true
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("ApplicationSettings:EnableSwagger"))
 {
     app.MapOpenApi();
@@ -117,8 +114,6 @@ app.UseAuthorization();
 app.MapControllers();
 app.Run();
 
-// Comprueba al arrancar que están todos los ajustes obligatorios (secretos y URLs).
-// En local salen de appsettings.Development.json; en Docker, de variables de entorno (.env).
 static void RequireSettings(IConfiguration configuration, params string[] keys)
 {
     var missing = keys.Where(k => string.IsNullOrWhiteSpace(configuration[k])).ToList();

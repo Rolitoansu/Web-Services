@@ -2,7 +2,6 @@ using System.Runtime.Serialization;
 
 namespace MIW.WS.TrabajoFinal.Auth.Payloads
 {
-    /// <summary>Espacio de nombres XML del contrato SOAP. Los clientes deben usar el mismo.</summary>
     public static class SoapNamespace
     {
         public const string Value = "http://miw.ws.trabajofinal/auth";
@@ -46,9 +45,7 @@ namespace MIW.WS.TrabajoFinal.Auth.Payloads
     {
         [DataMember(Order = 1)] public int Page { get; set; } = 1;
         [DataMember(Order = 2)] public int Limit { get; set; } = 20;
-        /// <summary>Opcional: texto contenido en el nombre o el email.</summary>
         [DataMember(Order = 3)] public string? Search { get; set; }
-        /// <summary>Opcional: User o Admin.</summary>
         [DataMember(Order = 4)] public string? Role { get; set; }
     }
 
@@ -66,7 +63,6 @@ namespace MIW.WS.TrabajoFinal.Auth.Payloads
     public class ChangeRoleRequest
     {
         [DataMember(IsRequired = true, Order = 1)] public long UserId { get; set; }
-        /// <summary>User o Admin.</summary>
         [DataMember(IsRequired = true, Order = 2)] public string Role { get; set; } = string.Empty;
     }
 

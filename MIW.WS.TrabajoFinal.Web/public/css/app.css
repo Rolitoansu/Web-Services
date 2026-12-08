@@ -144,6 +144,11 @@
     margin: 1.25rem 0;
 }
 
+.log-message {
+    min-width: 18rem;
+    overflow-wrap: anywhere;
+}
+
 .station-list {
     display: grid;
     gap: 1rem;

@@ -14,6 +14,7 @@ const routes = [
   { path: '/perfil/favoritas', name: 'favourites', component: () => import('./views/FavouritesView.vue'), meta: { page: 'favorites-page', auth: true } },
   { path: '/admin/usuarios', name: 'admin-users', component: () => import('./views/AdminUsersView.vue'), meta: { admin: true } },
   { path: '/admin/municipios', name: 'admin-municipalities', component: () => import('./views/AdminMunicipalitiesView.vue'), meta: { admin: true } },
+  { path: '/admin/logs', name: 'admin-logs', component: () => import('./views/AdminLogsView.vue'), meta: { admin: true } },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./views/NotFoundView.vue') }
 ]
 

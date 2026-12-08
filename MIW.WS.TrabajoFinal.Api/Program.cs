@@ -29,6 +29,7 @@ builder.Services.AddDbContext<DataContext>(options => { if (connectionString.Sta
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<SecurityService>();
+builder.Services.AddSingleton<LogsService>();
 // Carga inicial desde el Ministerio si la BD está vacía
 builder.Services.AddSingleton<MitmaService>();
 builder.Services.AddHostedService<DatabaseSeeder>();

@@ -12,13 +12,8 @@ namespace MIW.WS.TrabajoFinal.Api.Services
 
     public record MitmaDatos(DateOnly Fecha, List<MitmaEstacion> Estaciones);
 
-    /// <summary>
-    /// Lee las estaciones de la API REST de precios de carburantes del Ministerio
-    /// (ApplicationSettings:MitmaEndPoint, provincia ApplicationSettings:ProvinciaId).
-    /// </summary>
     public class MitmaService
     {
-        /// <summary>Campo "Precio …" del Ministerio → código de combustible.</summary>
         private static readonly Dictionary<string, string> CamposPrecio = new()
         {
             ["Precio Gasolina 95 E5"] = "G95E5",
@@ -60,10 +55,6 @@ namespace MIW.WS.TrabajoFinal.Api.Services
             return Parse(response.Content);
         }
 
-        /// <summary>
-        /// Interpreta la respuesta del Ministerio. Los números llevan coma decimal ("1,459")
-        /// y los precios vacíos significan que la estación no vende ese combustible.
-        /// </summary>
         public static MitmaDatos Parse(string json)
         {
             var root = JObject.Parse(json);

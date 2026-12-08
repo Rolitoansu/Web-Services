@@ -2,10 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MIW.WS.TrabajoFinal.Auth.Model
 {
-    /// <summary>
-    /// Roles almacenados. El tercer rol, "no autenticado", no se guarda:
-    /// es simplemente una petición sin token.
-    /// </summary>
     public enum Role
     {
         User,
@@ -23,7 +19,6 @@ namespace MIW.WS.TrabajoFinal.Auth.Model
         [Required, EmailAddress, MaxLength(256)]
         public string Email { get; set; } = null!;
 
-        /// <summary>Hash de la contraseña (PasswordHasher de ASP.NET Core Identity), nunca la contraseña.</summary>
         [Required]
         public string Password { get; set; } = null!;
 

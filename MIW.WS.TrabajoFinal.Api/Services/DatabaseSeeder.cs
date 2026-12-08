@@ -4,16 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MIW.WS.TrabajoFinal.Api.Services
 {
-    /// <summary>
-    /// Carga inicial: si la BD no tiene municipios ni estaciones, la rellena con los datos
-    /// del Ministerio. A partir de ahí los datos solo cambian mediante la API (admin).
-    /// <para>
-    /// Se ejecuta en segundo plano para que la API arranque aunque el Ministerio no responda
-    /// (devuelve 503 a menudo): reintenta cada ApplicationSettings:SeedRetryMinutes.
-    /// Si ApplicationSettings:SeedFile apunta a un JSON con el formato del Ministerio,
-    /// se usa ese fichero en lugar de la API.
-    /// </para>
-    /// </summary>
     public class DatabaseSeeder : BackgroundService
     {
         private const string Task = "SeedDatabase";

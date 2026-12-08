@@ -31,8 +31,7 @@ builder.Services.AddDbContext<DataContext>(options => { if (connectionString.Sta
 builder.Services.AddSingleton<ApiKeyService>();
 builder.Services.AddSingleton<SecurityService>();
 
-// Consultar logs exige token de Admin, validado contra el servicio Auth (SOAP) como en el Api.
-// Enviar logs (POST) exige la API key del servicio emisor (cabecera X-Api-Key).
+// Consultar logs requiere token de Admin; enviarlos, la API key del servicio (X-Api-Key)
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).
  AddJwtBearer(options =>
  {
@@ -79,7 +78,6 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 }
 
-// Swagger: siempre en Development; en Docker se activa con ApplicationSettings__EnableSwagger=true
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("ApplicationSettings:EnableSwagger"))
 {
     app.MapOpenApi();
@@ -100,8 +98,6 @@ app.UseAuthorization();
 app.MapControllers();
 app.Run();
 
-// Comprueba al arrancar que están todos los ajustes obligatorios (secretos y URLs).
-// En local salen de appsettings.Development.json; en Docker, de variables de entorno (.env).
 static void RequireSettings(IConfiguration configuration, params string[] keys)
 {
     var missing = keys.Where(k => string.IsNullOrWhiteSpace(configuration[k])).ToList();

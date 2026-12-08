@@ -4,7 +4,6 @@ namespace MIW.WS.TrabajoFinal.Api.DTOs
 {
     public record MunicipalityRefDTO(int Id, string Name);
 
-    /// <summary>Elemento del listado. Price solo se rellena al filtrar por fuelId (precio vigente de ese combustible).</summary>
     public record GasStationDTO(int Id, string Name, string Address, string Locality, string PostalCode,
         MunicipalityRefDTO Municipality, double Latitude, double Longitude, string Schedule, decimal? Price);
 
@@ -18,10 +17,6 @@ namespace MIW.WS.TrabajoFinal.Api.DTOs
         [Range(1, int.MaxValue)] int FuelId,
         [Range(0.001, 99.999)] decimal Price);
 
-    /// <summary>
-    /// Representación completa de una estación (POST y PUT). Prices es opcional: si se envía,
-    /// registra esos precios con fecha de hoy.
-    /// </summary>
     public record GasStationRequest(
         [Required, StringLength(100, MinimumLength = 1)] string Name,
         [Required, StringLength(250, MinimumLength = 1)] string Address,

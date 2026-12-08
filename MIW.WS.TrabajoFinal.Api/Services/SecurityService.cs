@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
 using System.ServiceModel;
@@ -7,10 +8,16 @@ using MIW.WS.TrabajoFinal.Api.Services.Soap;
 
 namespace MIW.WS.TrabajoFinal.Api.Services
 {
-    /// <summary>
-    /// Valida los tokens llamando a la operación SOAP ValidateToken del servicio Auth
-    /// (ApplicationSettings:SecurityEndPoint).
-    /// </summary>
+    public class AuthServiceException : Exception
+    {
+        public int StatusCode { get; }
+
+        public AuthServiceException(int statusCode, string message) : base(message)
+        {
+            StatusCode = statusCode;
+        }
+    }
+
     public class SecurityService
     {
         private readonly IConfiguration _configuration;
@@ -22,45 +29,98 @@ namespace MIW.WS.TrabajoFinal.Api.Services
 
         public async Task<List<Claim>?> ValidateTokenAsync(string token)
         {
+            TokenValidation response;
+            try
+            {
+                response = await CallAsync(c => c.ValidateTokenAsync(new ValidateTokenRequest { Token = token }));
+            }
+            catch (AuthServiceException ex)
+            {
+                Console.Error.WriteLine($"Error validando el token contra Auth: {ex.Message}");
+                return null;
+            }
+
+            if (!response.IsValid) return null;
+
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.NameIdentifier, response.Sub ?? string.Empty),
+                new(ClaimTypes.Name, response.Name ?? string.Empty),
+                new(ClaimTypes.Email, response.Email ?? string.Empty)
+            };
+            if (!string.IsNullOrEmpty(response.Role)) claims.Add(new Claim(ClaimTypes.Role, response.Role));
+            return claims;
+        }
+
+        public Task<AuthToken> LoginAsync(string email, string password) =>
+            CallAsync(c => c.LoginAsync(new LoginRequest { Email = email, Password = password }));
+
+        public Task<UserResponse> RegisterAsync(string name, string email, string password) =>
+            CallAsync(c => c.RegisterAsync(new RegisterRequest { Name = name, Email = email, Password = password }));
+
+        public Task<UserPage> ListUsersAsync(string token, int page, int limit, string? search, string? role) =>
+            CallAsync(c => c.ListUsersAsync(new ListUsersRequest { Page = page, Limit = limit, Search = search, Role = role }), token);
+
+        public Task<UserResponse> ChangeRoleAsync(string token, long userId, string role) =>
+            CallAsync(c => c.ChangeRoleAsync(new ChangeRoleRequest { UserId = userId, Role = role }), token);
+
+        public Task<OperationResult> DeleteUserAsync(string token, long userId) =>
+            CallAsync(c => c.DeleteUserAsync(new DeleteUserRequest { UserId = userId }), token);
+
+        private async Task<T> CallAsync<T>(Func<IAuthService, Task<T>> operation, string? token = null)
+        {
             var endpoint = new Uri(_configuration.GetValue<string>("ApplicationSettings:SecurityEndPoint")
                                    ?? throw new ArgumentNullException("Mandatory parameter", "ApplicationSettings:SecurityEndPoint"));
-
             Binding binding = endpoint.Scheme == Uri.UriSchemeHttps
                 ? new BasicHttpBinding(BasicHttpSecurityMode.Transport)
                 : new BasicHttpBinding(BasicHttpSecurityMode.None);
 
             var factory = new ChannelFactory<IAuthService>(binding, new EndpointAddress(endpoint));
-            // Certificados autofirmados entre contenedores (como en el resto de llamadas internas).
             factory.Credentials.ServiceCertificate.SslCertificateAuthentication = new X509ServiceCertificateAuthentication
             {
                 CertificateValidationMode = X509CertificateValidationMode.None,
                 RevocationMode = X509RevocationMode.NoCheck
             };
-
             var channel = factory.CreateChannel();
+
             try
             {
-                var response = await channel.ValidateTokenAsync(new ValidateTokenRequest { Token = token });
+                Task<T> call;
+                // OperationContextScope no se puede cerrar desde otro hilo: la llamada se espera fuera.
+                using (new OperationContextScope((IContextChannel)channel))
+                {
+                    if (token is not null)
+                    {
+                        var http = new HttpRequestMessageProperty();
+                        http.Headers[HttpRequestHeader.Authorization] = "Bearer " + token;
+                        OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = http;
+                    }
+                    call = operation(channel);
+                }
+                var result = await call;
                 ((IClientChannel)channel).Close();
                 factory.Close();
-
-                if (!response.IsValid) return null;
-
-                var claims = new List<Claim>
-                {
-                    new(ClaimTypes.NameIdentifier, response.Sub ?? string.Empty),
-                    new(ClaimTypes.Name, response.Name ?? string.Empty),
-                    new(ClaimTypes.Email, response.Email ?? string.Empty)
-                };
-                if (!string.IsNullOrEmpty(response.Role)) claims.Add(new Claim(ClaimTypes.Role, response.Role));
-                return claims;
+                return result;
             }
-            catch (Exception ex)
+            catch (FaultException ex)
             {
                 ((IClientChannel)channel).Abort();
                 factory.Abort();
-                Console.Error.WriteLine($"Error validando el token contra Auth: {ex.Message}");
-                return null;
+                var status = ex.Code?.Name switch
+                {
+                    "Unauthenticated" or "InvalidCredentials" => 401,
+                    "Forbidden" => 403,
+                    "UserNotFound" => 404,
+                    "EmailAlreadyRegistered" => 409,
+                    _ => 400
+                };
+                throw new AuthServiceException(status, ex.Message);
+            }
+            catch (Exception ex) when (ex is CommunicationException or TimeoutException)
+            {
+                ((IClientChannel)channel).Abort();
+                factory.Abort();
+                throw new AuthServiceException(503, "El servicio de autenticación no está disponible.");
             }
         }
     }

@@ -4,10 +4,6 @@ using System.Dynamic;
 
 namespace MIW.WS.TrabajoFinal.Api.Services
 {
-    /// <summary>
-    /// Envía logs al servicio de Logging (POST ApplicationSettings:LoggingEndPoint).
-    /// Si el servicio de logs no responde, el error se ignora: nunca debe tumbar la petición.
-    /// </summary>
     public class LoggingService
     {
         private static IConfiguration _configuration = null!;
@@ -67,7 +63,7 @@ namespace MIW.WS.TrabajoFinal.Api.Services
             return PostLog(httpRequest, message, LogLevel.Error);
         }
 
-        // Variantes para tareas en segundo plano (sin petición HTTP), p.ej. la carga inicial de datos.
+        // Para tareas sin petición HTTP (carga inicial)
         public static Task<RestResponse> LogInfo(string task, string message) => PostLog(ServiceName, task, "TASK", message, LogLevel.Information);
 
         public static Task<RestResponse> LogWarning(string task, string message) => PostLog(ServiceName, task, "TASK", message, LogLevel.Warning);

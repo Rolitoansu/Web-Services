@@ -21,6 +21,4 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 ENV ASPNETCORE_URLS="https://+:443;http://+:80"
-# Certificado HTTPS: ruta en appsettings.json (Kestrel:Certificates:Default:Path = ../certificate.pfx → /certificate.pfx,
-# montado por compose) y contraseña en tiempo de ejecución (ASPNETCORE_Kestrel__Certificates__Default__Password).
 ENTRYPOINT ["dotnet", "MIW.WS.TrabajoFinal.Auth.dll"]

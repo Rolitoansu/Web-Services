@@ -28,14 +28,13 @@ namespace MIW.WS.TrabajoFinal.Api.Data
             {
                 e.HasIndex(p => new { p.EstacionDeServicioId, p.CombustibleId, p.Fecha }).IsUnique();
                 e.Property(p => p.Precio).HasPrecision(6, 3);
-                // SQLite no sabe ordenar por decimal: en local se guarda como REAL.
+                // SQLite no ordena por decimal
                 if (Database.IsSqlite()) e.Property(p => p.Precio).HasConversion<double>();
             });
 
             modelBuilder.Entity<Favorito>(e =>
             {
                 e.HasKey(f => new { f.UserId, f.EstacionDeServicioId });
-                // Al borrar una estación desaparece de los favoritos de todos los usuarios.
                 e.HasOne(f => f.EstacionDeServicio).WithMany()
                     .HasForeignKey(f => f.EstacionDeServicioId).OnDelete(DeleteBehavior.Cascade);
             });
@@ -43,7 +42,6 @@ namespace MIW.WS.TrabajoFinal.Api.Data
             modelBuilder.Entity<Combustible>(e =>
             {
                 e.HasIndex(c => c.Codigo).IsUnique();
-                // Catálogo de combustibles del Ministerio (lo crea EnsureCreated).
                 e.HasData(
                     new Combustible { CombustibleId = 1, Codigo = "G95E5", Nombre = "Gasolina 95 E5" },
                     new Combustible { CombustibleId = 2, Codigo = "G95E10", Nombre = "Gasolina 95 E10" },

@@ -6,7 +6,6 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace MIW.WS.TrabajoFinal.Auth.Security
 {
-    /// <summary>Generación y validación de JWT firmados con HMAC-SHA256.</summary>
     public static class JwtUtil
     {
         private const string Issuer = "es.uniovi.miw.ws.trabajofinal";
@@ -18,7 +17,6 @@ namespace MIW.WS.TrabajoFinal.Auth.Security
 
         private static readonly JsonWebTokenHandler Handler = new() { MapInboundClaims = false };
 
-        /// <summary>La clave se lee de ApplicationSettings:JwtSecret (mínimo 32 caracteres).</summary>
         public static void Initialize(IConfiguration configuration)
         {
             var secret = configuration.GetValue<string>("ApplicationSettings:JwtSecret");

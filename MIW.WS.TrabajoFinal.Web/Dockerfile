@@ -1,26 +1,14 @@
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
-USER $APP_UID
+FROM node:22-alpine AS build
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx:alpine AS final
+RUN apk add --no-cache openssl
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --chmod=755 nginx/10-certificate.sh /docker-entrypoint.d/10-certificate.sh
+COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
 EXPOSE 443
-
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
-ARG BUILD_CONFIGURATION=Release
-WORKDIR /src
-COPY ["MIW.WS.TrabajoFinal.Web.csproj", "."]
-RUN dotnet restore "./MIW.WS.TrabajoFinal.Web.csproj"
-COPY . .
-WORKDIR "/src/."
-RUN dotnet build "./MIW.WS.TrabajoFinal.Web.csproj" -c $BUILD_CONFIGURATION -o /app/build
-
-FROM build AS publish
-ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./MIW.WS.TrabajoFinal.Web.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
-
-FROM base AS final
-WORKDIR /app
-COPY --from=publish /app/publish .
-ENV ASPNETCORE_URLS="https://+:443;http://+:80"
-# Certificado HTTPS: ruta en appsettings.json (Kestrel:Certificates:Default:Path = ../certificate.pfx → /certificate.pfx,
-# montado por compose) y contraseña en tiempo de ejecución (ASPNETCORE_Kestrel__Certificates__Default__Password).
-ENTRYPOINT ["dotnet", "MIW.WS.TrabajoFinal.Web.dll"]

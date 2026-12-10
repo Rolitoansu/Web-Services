@@ -1,0 +1,31 @@
+<div class="error-page">
+    <main id="contenido">
+        <section class="panel">
+            <p
+                class="error-code"
+                aria-hidden="true"
+            >
+                {{ code }}
+            </p>
+            <h1>{{ title }}</h1>
+            <p>{{ description }}</p>
+            <nav
+                class="actions"
+                aria-label="Navegación de error"
+            >
+                <RouterLink
+                    class="button primary"
+                    to="/"
+                >
+                    Volver al inicio
+                </RouterLink>
+                <RouterLink
+                    class="button"
+                    to="/estaciones-de-servicio"
+                >
+                    Estaciones de servicio
+                </RouterLink>
+            </nav>
+        </section>
+    </main>
+</div>

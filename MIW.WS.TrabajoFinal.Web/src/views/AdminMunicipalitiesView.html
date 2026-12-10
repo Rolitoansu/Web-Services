@@ -1,0 +1,118 @@
+<main id="contenido">
+    <nav
+        class="breadcrumbs"
+        aria-label="Migas de pan"
+    >
+        <RouterLink to="/">Inicio</RouterLink>
+        <span aria-hidden="true">/</span>
+        <span>Administración</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Municipios</span>
+    </nav>
+
+    <div class="page-heading">
+        <div>
+            <h1>Municipios</h1>
+            <p>
+                {{ result.totalItems }} municipios. Solo se pueden eliminar los que no tienen
+                estaciones.
+            </p>
+        </div>
+        <form
+            class="inline-form"
+            @submit.prevent="applyFilters"
+        >
+            <div>
+                <label for="search">Buscar</label>
+                <input
+                    id="search"
+                    v-model="search"
+                    placeholder="Nombre del municipio"
+                />
+            </div>
+            <button type="submit">Buscar</button>
+        </form>
+    </div>
+
+    <p
+        v-if="message"
+        :class="message.type === 'error' ? 'notice-error' : 'notice-success'"
+        role="status"
+    >
+        {{ message.text }}
+    </p>
+
+    <form
+        class="panel inline-form"
+        @submit.prevent="create"
+    >
+        <div>
+            <label for="new-name">Nuevo municipio</label>
+            <input
+                id="new-name"
+                v-model="newName"
+                required
+                maxlength="100"
+                placeholder="Nombre"
+            />
+        </div>
+        <button
+            type="submit"
+            class="primary"
+            :disabled="busy"
+        >
+            Añadir municipio
+        </button>
+    </form>
+
+    <DataTable
+        :rows="result.items"
+        :columns="columns"
+        caption="Municipios de Asturias"
+        :page="result.page"
+        :page-size="pageSize"
+        :total-items="result.totalItems"
+        :sort="sort"
+        :loading="loading"
+        :error="error"
+        @change="changeTable"
+        @retry="load"
+    >
+        <template #name="{ row }">
+            <form
+                class="inline-form"
+                @submit.prevent="rename(row)"
+            >
+                <input
+                    v-model="names[row.id]"
+                    required
+                    maxlength="100"
+                    :disabled="busy"
+                    :aria-label="`Nombre de ${row.name}`"
+                />
+                <button
+                    type="submit"
+                    :disabled="busy || names[row.id] === row.name"
+                >
+                    Guardar
+                </button>
+            </form>
+        </template>
+        <template #gasStationCount="{ row }">
+            <RouterLink :to="{ name: 'stations', query: { municipalityId: row.id } }">
+                {{ row.gasStationCount }}
+            </RouterLink>
+        </template>
+        <template #actions="{ row }">
+            <button
+                type="button"
+                class="danger"
+                :disabled="busy || row.gasStationCount > 0"
+                :title="row.gasStationCount > 0 ? 'Tiene estaciones: no se puede eliminar' : 'Eliminar municipio'"
+                @click="remove(row)"
+            >
+                Eliminar
+            </button>
+        </template>
+    </DataTable>
+</main>

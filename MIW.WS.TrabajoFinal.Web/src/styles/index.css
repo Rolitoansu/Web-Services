@@ -1,0 +1,7 @@
+/* El orden de las capas permite especializar una vista sin aumentar la especificidad. */
+@layer theme, base, components, layout, pages;
+@import url('./theme.css') layer(theme);
+@import url('./base.css') layer(base);
+@import url('./components.css') layer(components);
+@import url('./layout.css') layer(layout);
+@import url('./pages.css') layer(pages);

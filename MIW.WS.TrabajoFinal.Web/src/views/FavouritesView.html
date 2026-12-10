@@ -1,0 +1,88 @@
+<main
+    id="contenido"
+    class="favorites"
+>
+    <nav
+        class="breadcrumbs"
+        aria-label="Migas de pan"
+    >
+        <RouterLink to="/">Inicio</RouterLink>
+        <span aria-hidden="true">/</span>
+        <RouterLink to="/perfil">Perfil</RouterLink>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Estaciones favoritas</span>
+    </nav>
+
+    <div class="page-heading">
+        <div>
+            <h1>Tus estaciones favoritas</h1>
+            <p>Consulta de un vistazo las estaciones en las que repostas habitualmente.</p>
+        </div>
+        <div
+            v-if="result.totalItems > 0"
+            class="inline-form"
+        >
+            <div>
+                <label for="sort">Ordenar por</label>
+                <select
+                    id="sort"
+                    v-model="sort"
+                    @change="changeSort"
+                >
+                    <option value="name-asc">Nombre (A-Z)</option>
+                    <option value="name-desc">Nombre (Z-A)</option>
+                    <option value="added-desc">Añadidas recientemente</option>
+                    <option value="added-asc">Añadidas hace más tiempo</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <p
+        v-if="loading"
+        role="status"
+    >
+        Cargando tus estaciones favoritas…
+    </p>
+    <p
+        v-if="error"
+        class="notice-error"
+        role="alert"
+    >
+        {{ error }}
+    </p>
+
+    <section aria-label="Estaciones guardadas">
+        <div
+            class="station-list"
+            :aria-busy="loading"
+        >
+            <section
+                v-if="!loading && !error && result.totalItems === 0"
+                class="empty-state"
+            >
+                <div><AppIcon name="heart" /></div>
+                <div>
+                    <h2>Aún no tienes estaciones favoritas</h2>
+                    <p>Pulsa el corazón de cualquier estación para guardarla aquí.</p>
+                </div>
+                <RouterLink
+                    class="button primary"
+                    to="/estaciones-de-servicio"
+                >
+                    Buscar estaciones
+                </RouterLink>
+            </section>
+            <StationCard
+                v-for="f in visible"
+                :key="f.gasStation.id"
+                :station="f.gasStation"
+            />
+        </div>
+        <PaginationNav
+            :page="result.page"
+            :total-pages="result.totalPages"
+            @change="changePage"
+        />
+    </section>
+</main>

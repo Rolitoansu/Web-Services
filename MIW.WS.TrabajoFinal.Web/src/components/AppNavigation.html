@@ -1,0 +1,40 @@
+<RouterLink
+    active-class=""
+    exact-active-class=""
+    to="/"
+>
+    Inicio
+</RouterLink>
+<RouterLink
+    active-class=""
+    to="/estaciones-de-servicio"
+>
+    Estaciones de servicio
+</RouterLink>
+<RouterLink
+    v-if="auth.isAuthenticated"
+    active-class=""
+    to="/perfil/favoritas"
+>
+    Estaciones favoritas
+</RouterLink>
+<template v-if="auth.isAdmin">
+    <RouterLink
+        active-class=""
+        to="/admin/usuarios"
+    >
+        Usuarios
+    </RouterLink>
+    <RouterLink
+        active-class=""
+        to="/admin/municipios"
+    >
+        Municipios
+    </RouterLink>
+    <RouterLink
+        active-class=""
+        to="/admin/logs"
+    >
+        Logs
+    </RouterLink>
+</template>

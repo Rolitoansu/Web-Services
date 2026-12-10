@@ -1,0 +1,93 @@
+<main id="contenido">
+    <nav
+        class="breadcrumbs"
+        aria-label="Migas de pan"
+    >
+        <RouterLink to="/">Inicio</RouterLink>
+        <span aria-hidden="true">/</span>
+        <span>Administración</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Logs</span>
+    </nav>
+
+    <div class="page-heading">
+        <div>
+            <h1>Logs</h1>
+            <p>{{ result.totalItems }} registros, los más recientes primero.</p>
+        </div>
+        <form
+            class="inline-form"
+            @submit.prevent="applyFilters"
+        >
+            <div>
+                <label for="level">Nivel</label>
+                <select
+                    id="level"
+                    v-model="filters.level"
+                    @change="applyFilters"
+                >
+                    <option value="">Todos</option>
+                    <option value="Information">Información</option>
+                    <option value="Warning">Aviso</option>
+                    <option value="Error">Error</option>
+                </select>
+            </div>
+            <div>
+                <label for="service">Servicio</label>
+                <input
+                    id="service"
+                    v-model="filters.service"
+                    placeholder="auth, api..."
+                />
+            </div>
+            <div>
+                <label for="from">Desde</label>
+                <input
+                    id="from"
+                    v-model="filters.from"
+                    type="datetime-local"
+                />
+            </div>
+            <div>
+                <label for="to">Hasta</label>
+                <input
+                    id="to"
+                    v-model="filters.to"
+                    type="datetime-local"
+                />
+            </div>
+            <button type="submit">Filtrar</button>
+            <button
+                type="button"
+                @click="load"
+            >
+                Actualizar
+            </button>
+        </form>
+    </div>
+
+    <DataTable
+        :rows="result.items"
+        :columns="columns"
+        caption="Registro de actividad"
+        :page="result.page"
+        :page-size="pageSize"
+        :total-items="result.totalItems"
+        :sort="sort"
+        :loading="loading"
+        :error="error"
+        @change="changeTable"
+        @retry="load"
+    >
+        <template #level="{ row }">
+            <span
+                class="badge"
+                :class="{ 'badge-admin': row.level !== 'Information' }"
+            >
+                {{ row.level }}
+            </span>
+        </template>
+        <template #request="{ row }">{{ row.method }} {{ row.resource }}</template>
+        <template #message="{ row }"><p class="log-message">{{ row.message }}</p></template>
+    </DataTable>
+</main>

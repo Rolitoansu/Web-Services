@@ -1,0 +1,8 @@
+<div
+    v-if="open !== null"
+    class="station-status"
+    :data-open="open"
+>
+    <span aria-hidden="true"></span>
+    <span>{{ open ? 'Abierta' : 'Cerrada' }}{{ long ? ' ahora' : '' }}</span>
+</div>

@@ -1,0 +1,158 @@
+<main
+    id="contenido"
+    class="home"
+>
+    <!-- El buscador comparte los mismos parámetros que el listado de estaciones. -->
+    <section
+        class="hero"
+        aria-labelledby="home-title"
+    >
+        <div>
+            <p class="eyebrow">Asturias · Comparador de combustible</p>
+            <h1 id="home-title">
+                Tu próxima parada,
+                <br />
+                <em>a mejor precio.</em>
+            </h1>
+            <p>
+                Encuentra dónde repostar, compara los precios y guarda las estaciones que te vienen
+                de camino.
+            </p>
+            <form
+                class="home-search"
+                role="search"
+                @submit.prevent="searchStations"
+            >
+                <label
+                    for="home-search"
+                    class="visually-hidden"
+                >
+                    Buscar estación, municipio o dirección
+                </label>
+                <AppIcon name="search" />
+                <input
+                    id="home-search"
+                    v-model="search"
+                    type="search"
+                    placeholder="¿Dónde vas a repostar?"
+                />
+                <button
+                    type="submit"
+                    class="primary"
+                >
+                    Buscar estaciones
+                    <span aria-hidden="true">↗</span>
+                </button>
+            </form>
+            <nav
+                class="quick-links"
+                aria-label="Búsquedas populares"
+            >
+                <span>Prueba con</span>
+                <RouterLink
+                    v-for="city in ['Oviedo', 'Gijón', 'Avilés']"
+                    :key="city"
+                    :to="{ name: 'stations', query: { search: city } }"
+                >
+                    {{ city }}
+                    <span aria-hidden="true">↗</span>
+                </RouterLink>
+            </nav>
+        </div>
+        <aside aria-label="Cobertura del comparador">
+            <AppIcon name="map" />
+            <p class="eyebrow">De aquí, para tu ruta</p>
+            <h2>
+                Asturias,
+                <br />
+                de punta a punta.
+            </h2>
+            <dl class="stats">
+                <div>
+                    <dt>Estaciones</dt>
+                    <dd>{{ totalStations ?? '—' }}</dd>
+                </div>
+                <div>
+                    <dt>Municipios con datos</dt>
+                    <dd>{{ totalMunicipalities ?? '—' }}</dd>
+                </div>
+            </dl>
+            <p>
+                <AppIcon name="circle-check" />
+                Datos del Ministerio
+            </p>
+        </aside>
+    </section>
+
+    <p
+        v-if="loading"
+        role="status"
+    >
+        Consultando los últimos precios…
+    </p>
+    <p
+        v-if="error"
+        class="notice-error"
+        role="alert"
+    >
+        {{ error }}
+        <button
+            type="button"
+            @click="load"
+        >
+            Reintentar
+        </button>
+    </p>
+
+    <section
+        v-for="group in cheapest"
+        :key="group.fuel.id"
+        class="offers"
+        :aria-labelledby="`fuel-${group.fuel.id}`"
+    >
+        <header>
+            <div>
+                <p class="eyebrow">Para estirar un poco más el depósito</p>
+                <h2 :id="`fuel-${group.fuel.id}`">{{ group.fuel.name }} al mejor precio</h2>
+            </div>
+            <RouterLink
+                :to="{ name: 'stations', query: { fuelId: group.fuel.id, sort: 'price-asc' } }"
+            >
+                Comparar todas
+                <span aria-hidden="true">↗</span>
+            </RouterLink>
+        </header>
+        <div class="station-list">
+            <StationCard
+                v-for="station in group.stations"
+                :key="station.id"
+                :station="station"
+                :fuel-name="group.fuel.name"
+            />
+            <p v-if="!group.stations.length">
+                Todavía no hay precios registrados para este combustible.
+            </p>
+        </div>
+    </section>
+
+    <section
+        class="benefits"
+        aria-label="Cómo aprovechar el comparador"
+    >
+        <article>
+            <AppIcon name="sliders-horizontal" />
+            <h2>Compara a tu manera</h2>
+            <p>Elige municipio y combustible. Ordena por precio y encuentra tu próxima parada.</p>
+        </article>
+        <article>
+            <AppIcon name="heart" />
+            <h2>Ten tus favoritas a mano</h2>
+            <p>Guarda las estaciones habituales y vuelve a consultarlas desde tu perfil.</p>
+        </article>
+        <article>
+            <AppIcon name="map-pin" />
+            <h2>Encuentra el camino</h2>
+            <p>Consulta horarios, dirección y ubicación antes de ponerte en marcha.</p>
+        </article>
+    </section>
+</main>

@@ -1,0 +1,221 @@
+.app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+.app-shell > main,
+.app-shell > .error-page {
+    flex: 1;
+    width: min(100% - 4rem, var(--content-width));
+    margin-inline: auto;
+    padding-block: 2.25rem 4rem;
+}
+main {
+    min-width: 0;
+}
+.app-shell > main:focus {
+    outline: none;
+}
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1rem max(2rem, calc((100vw - var(--content-width)) / 2));
+    border-bottom: 1px solid var(--border);
+    background: rgb(247 248 242 / 97%);
+}
+.brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 0.65rem;
+    color: var(--ink);
+    text-decoration: none;
+    line-height: 1.15;
+}
+.brand > svg {
+    box-sizing: content-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0.65rem;
+    border-radius: 0.75rem;
+    color: var(--accent);
+    background: var(--primary);
+}
+.brand strong {
+    display: block;
+    font-size: 1.05rem;
+    letter-spacing: -0.025em;
+}
+.brand small {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.72rem;
+}
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+}
+.site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem;
+}
+.site-header nav a {
+    padding: 0.6rem 0.65rem;
+    border-radius: 0.5rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.site-header nav a:hover,
+.site-header nav [aria-current='page'] {
+    color: var(--primary);
+    background: #e4ecdd;
+}
+.header-content .button,
+.header-content button {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+}
+.menu-toggle {
+    display: none;
+}
+.mobile-menu {
+    inset: 5.5rem 1rem auto;
+    width: min(calc(100% - 2rem), 32rem);
+    margin-inline: auto;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+.mobile-menu:popover-open {
+    display: grid;
+    gap: 1rem;
+}
+.mobile-menu nav {
+    display: grid;
+}
+.mobile-menu::backdrop {
+    background: rgb(15 35 25 / 25%);
+}
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: auto;
+    padding: 2rem max(2rem, calc((100vw - var(--content-width)) / 2));
+    border-top: 1px solid var(--border);
+    background: #eef2e8;
+}
+.site-footer p {
+    max-width: 30rem;
+    font-size: 0.75rem;
+}
+.site-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.8rem;
+}
+.site-footer .brand > svg {
+    background: transparent;
+    color: var(--primary);
+    padding: 0;
+}
+.flash {
+    width: min(100% - 4rem, var(--content-width));
+    margin: 1rem auto 0;
+}
+.page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem 2rem;
+    margin-bottom: 2rem;
+}
+.page-heading .eyebrow {
+    margin-bottom: 0.65rem;
+}
+.page-heading h1 + p {
+    max-width: 46rem;
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+}
+.page-heading .inline-form {
+    flex: 1 1 100%;
+    padding: 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+main > form.inline-form {
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 75rem) {
+    .header-content {
+        display: none;
+    }
+    .menu-toggle {
+        display: inline-flex;
+    }
+}
+@media (min-width: 75.01rem) {
+    .mobile-menu:popover-open {
+        display: none;
+    }
+}
+@media (max-width: 42rem) {
+    .site-header .brand {
+        max-width: calc(100% - 4.5rem);
+        flex-shrink: 1;
+    }
+    .site-header .brand > span {
+        min-width: 0;
+    }
+    .site-header .brand small {
+        display: none;
+    }
+    .menu-toggle > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .app-shell > main,
+    .app-shell > .error-page {
+        width: calc(100% - 2rem);
+        padding-block: 1.5rem 2.5rem;
+    }
+    .site-header {
+        padding: 0.75rem 1rem;
+    }
+    .site-footer {
+        align-items: start;
+        flex-direction: column;
+        padding: 1.5rem 1rem;
+    }
+    .flash {
+        width: calc(100% - 2rem);
+    }
+    .brand strong {
+        font-size: 0.95rem;
+    }
+}

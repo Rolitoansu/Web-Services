@@ -1,0 +1,208 @@
+<main id="contenido">
+    <nav
+        class="breadcrumbs"
+        aria-label="Migas de pan"
+    >
+        <RouterLink to="/">Inicio</RouterLink>
+        <span aria-hidden="true">/</span>
+        <RouterLink to="/estaciones-de-servicio">Estaciones de servicio</RouterLink>
+        <span aria-hidden="true">/</span>
+        <template v-if="!isNew">
+            <RouterLink :to="`/estaciones-de-servicio/${id}`">{{ form.name || id }}</RouterLink>
+            <span aria-hidden="true">/</span>
+        </template>
+        <span aria-current="page">{{ title }}</span>
+    </nav>
+
+    <div class="page-heading">
+        <div>
+            <h1>{{ title }}</h1>
+            <p v-if="isNew">
+                Da de alta una estación de servicio que no aparece en los datos del Ministerio.
+            </p>
+            <p v-else>
+                Modifica los datos de la estación. Los precios que indiques se registran con fecha
+                de hoy.
+            </p>
+        </div>
+    </div>
+
+    <p
+        v-if="error"
+        class="notice-error"
+        role="alert"
+    >
+        {{ error }}
+    </p>
+
+    <form
+        v-if="loaded"
+        class="panel"
+        @submit.prevent="save"
+    >
+        <div class="form-grid">
+            <div class="wide">
+                <label for="name">Rótulo</label>
+                <input
+                    id="name"
+                    v-model="form.name"
+                    required
+                    maxlength="100"
+                    placeholder="Ej. REPSOL"
+                />
+            </div>
+            <div class="wide">
+                <label for="address">Dirección</label>
+                <input
+                    id="address"
+                    v-model="form.address"
+                    required
+                    maxlength="250"
+                    placeholder="Ej. CALLE URÍA, 1"
+                />
+            </div>
+            <div>
+                <label for="locality">Localidad</label>
+                <input
+                    id="locality"
+                    v-model="form.locality"
+                    required
+                    maxlength="100"
+                />
+            </div>
+            <div>
+                <label for="postalCode">Código postal</label>
+                <input
+                    id="postalCode"
+                    v-model="form.postalCode"
+                    required
+                    pattern="[0-9]{5}"
+                    inputmode="numeric"
+                    maxlength="5"
+                    :aria-invalid="!!fieldErrors.postalCode"
+                />
+                <span
+                    v-if="fieldErrors.postalCode"
+                    class="notice-error"
+                >
+                    {{ fieldErrors.postalCode }}
+                </span>
+            </div>
+            <div>
+                <label for="municipality">Municipio</label>
+                <select
+                    id="municipality"
+                    v-model="form.municipalityId"
+                    required
+                >
+                    <option
+                        value=""
+                        disabled
+                    >
+                        Selecciona un municipio
+                    </option>
+                    <option
+                        v-for="m in municipalities"
+                        :key="m.id"
+                        :value="m.id"
+                    >
+                        {{ m.name }}
+                    </option>
+                </select>
+            </div>
+            <div>
+                <label for="latitude">Latitud</label>
+                <input
+                    id="latitude"
+                    v-model="form.latitude"
+                    inputmode="decimal"
+                />
+            </div>
+            <div>
+                <label for="longitude">Longitud</label>
+                <input
+                    id="longitude"
+                    v-model="form.longitude"
+                    inputmode="decimal"
+                />
+            </div>
+            <div class="wide">
+                <label for="schedule">Horario</label>
+                <input
+                    id="schedule"
+                    v-model="form.schedule"
+                    required
+                    maxlength="250"
+                    placeholder="Ej. L-V: 06:00-22:00; S: 08:00-14:00"
+                />
+                <small>
+                    Formato del Ministerio: «L-D: 24H», «L-V: 06:00-22:00; S: 08:00-14:00»…
+                </small>
+            </div>
+            <div>
+                <label for="saleType">Tipo de venta</label>
+                <select
+                    id="saleType"
+                    v-model="form.saleType"
+                >
+                    <option value="P">Venta al público</option>
+                    <option value="R">Venta restringida a socios</option>
+                </select>
+            </div>
+            <div>
+                <label for="margin">Margen de la vía</label>
+                <select
+                    id="margin"
+                    v-model="form.margin"
+                >
+                    <option value="D">Derecho</option>
+                    <option value="I">Izquierdo</option>
+                    <option value="N">No aplica</option>
+                </select>
+            </div>
+            <div>
+                <label for="remission">Remisión de datos</label>
+                <select
+                    id="remission"
+                    v-model="form.remission"
+                >
+                    <option value="dm">Directa al Ministerio (DM)</option>
+                    <option value="om">Otros medios (OM)</option>
+                </select>
+            </div>
+        </div>
+
+        <h2>Precios (€)</h2>
+        <p>Deja en blanco los combustibles que la estación no vende.</p>
+        <div class="form-grid">
+            <div
+                v-for="p in prices"
+                :key="p.fuelId"
+            >
+                <label :for="`price-${p.fuelId}`">{{ p.fuelName }}</label>
+                <input
+                    :id="`price-${p.fuelId}`"
+                    v-model="p.price"
+                    inputmode="decimal"
+                    placeholder="—"
+                />
+            </div>
+        </div>
+
+        <div class="actions">
+            <button
+                type="submit"
+                class="primary"
+                :disabled="saving"
+            >
+                {{ isNew ? 'Crear estación' : 'Guardar cambios' }}
+            </button>
+            <RouterLink
+                class="button"
+                :to="isNew ? '/estaciones-de-servicio' : `/estaciones-de-servicio/${id}`"
+            >
+                Cancelar
+            </RouterLink>
+        </div>
+    </form>
+</main>

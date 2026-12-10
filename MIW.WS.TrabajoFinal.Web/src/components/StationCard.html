@@ -1,0 +1,39 @@
+<article class="station-card">
+    <FavouriteButton
+        v-if="auth.isAuthenticated"
+        :station-id="station.id"
+    />
+    <RouterLink :to="`/estaciones-de-servicio/${station.id}`">
+        <header>
+            <AppIcon name="fuel-pump" />
+            <div>
+                <h3>{{ station.name }}</h3>
+                <small>{{ station.municipality.name }}</small>
+            </div>
+        </header>
+        <address>
+            <AppIcon name="map-pin" />
+            <div>
+                <p>{{ station.address }}</p>
+                <p>{{ station.locality }} · {{ station.postalCode }}</p>
+            </div>
+        </address>
+        <footer>
+            <StationStatus :schedule="station.schedule" />
+            <p>
+                <AppIcon name="clock" />
+                <span>{{ station.schedule || 'Horario sin confirmar' }}</span>
+            </p>
+        </footer>
+        <div
+            v-if="station.price != null"
+            class="station-price"
+        >
+            <small>{{ fuelName || 'Precio actual' }}</small>
+            <strong>
+                {{ formatPrice(station.price) }}
+                <small>/ l</small>
+            </strong>
+        </div>
+    </RouterLink>
+</article>

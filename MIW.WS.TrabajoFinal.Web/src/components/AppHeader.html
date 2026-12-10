@@ -1,0 +1,94 @@
+<header class="site-header">
+    <RouterLink
+        class="brand"
+        to="/"
+        aria-label="Gasolineras de Asturias. Inicio"
+    >
+        <AppIcon name="fuel-pump" />
+        <span>
+            <strong>Gasolineras de Asturias</strong>
+            <small>Reposta con un poco más de cabeza</small>
+        </span>
+    </RouterLink>
+    <div class="header-content">
+        <nav aria-label="Navegación principal"><AppNavigation /></nav>
+        <div class="actions">
+            <template v-if="auth.isAuthenticated">
+                <RouterLink
+                    class="button"
+                    to="/perfil"
+                >
+                    {{ auth.user.name }}
+                </RouterLink>
+                <button
+                    type="button"
+                    @click="signOut"
+                >
+                    Salir
+                </button>
+            </template>
+            <template v-else>
+                <RouterLink
+                    class="button"
+                    to="/login"
+                >
+                    Iniciar sesión
+                </RouterLink>
+                <RouterLink
+                    class="button primary"
+                    to="/registro"
+                >
+                    Crear cuenta
+                    <span aria-hidden="true">↗</span>
+                </RouterLink>
+            </template>
+        </div>
+    </div>
+    <button
+        class="menu-toggle"
+        type="button"
+        popovertarget="mobile-menu"
+        aria-controls="mobile-menu"
+    >
+        <AppIcon name="menu" />
+        <span>Menú</span>
+    </button>
+    <div
+        id="mobile-menu"
+        ref="mobileMenu"
+        class="mobile-menu"
+        popover="auto"
+    >
+        <nav aria-label="Navegación móvil"><AppNavigation /></nav>
+        <div class="actions">
+            <template v-if="auth.isAuthenticated">
+                <RouterLink
+                    class="button"
+                    to="/perfil"
+                >
+                    Mi perfil
+                </RouterLink>
+                <button
+                    type="button"
+                    @click="signOut"
+                >
+                    Cerrar sesión
+                </button>
+            </template>
+            <template v-else>
+                <RouterLink
+                    class="button"
+                    to="/login"
+                >
+                    Iniciar sesión
+                </RouterLink>
+                <RouterLink
+                    class="button primary"
+                    to="/registro"
+                >
+                    Crear cuenta
+                </RouterLink>
+            </template>
+        </div>
+    </div>
+</header>

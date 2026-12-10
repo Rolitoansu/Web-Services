@@ -1,0 +1,226 @@
+<main
+    id="contenido"
+    class="station-browser"
+>
+    <nav
+        class="breadcrumbs"
+        aria-label="Migas de pan"
+    >
+        <RouterLink to="/">Inicio</RouterLink>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Estaciones</span>
+    </nav>
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Encuentra tu próxima parada</p>
+            <h1>Estaciones de servicio</h1>
+            <p aria-live="polite">
+                {{ loading ? 'Buscando estaciones…' : `${result.totalItems} estaciones encontradas`
+                }}
+                <template v-if="fuelName">· {{ fuelName }}</template>
+            </p>
+        </div>
+        <RouterLink
+            v-if="auth.isAdmin"
+            class="button primary"
+            to="/estaciones-de-servicio/nueva"
+        >
+            Nueva estación
+            <span aria-hidden="true">＋</span>
+        </RouterLink>
+    </header>
+
+    <!-- En móvil se pliegan los mismos filtros; no se duplica el formulario. -->
+    <aside
+        class="filters"
+        aria-label="Filtros de búsqueda"
+    >
+        <header>
+            <h2>
+                <AppIcon name="sliders-horizontal" />
+                Afina tu búsqueda
+            </h2>
+            <button
+                type="button"
+                class="filter-toggle"
+                :aria-expanded="filtersOpen"
+                aria-controls="station-filters"
+                @click="filtersOpen = !filtersOpen"
+            >
+                {{ filtersOpen ? 'Ocultar' : 'Mostrar filtros' }}
+            </button>
+        </header>
+        <form
+            id="station-filters"
+            :data-expanded="filtersOpen"
+            role="search"
+            @submit.prevent="submitFilters"
+        >
+            <div>
+                <label for="station-search">Dónde o qué buscas</label>
+                <input
+                    id="station-search"
+                    v-model="filters.search"
+                    type="search"
+                    placeholder="Rótulo, municipio, localidad, CP…"
+                />
+            </div>
+            <div>
+                <label for="municipality-filter">Municipio</label>
+                <select
+                    id="municipality-filter"
+                    v-model="filters.municipalityId"
+                    @change="applyFilters()"
+                >
+                    <option value="">Todos los municipios</option>
+                    <option
+                        v-for="municipality in municipalities"
+                        :key="municipality.id"
+                        :value="String(municipality.id)"
+                    >
+                        {{ municipality.name }} ({{ municipality.gasStationCount }})
+                    </option>
+                </select>
+            </div>
+            <div>
+                <label for="fuel-filter">Combustible</label>
+                <select
+                    id="fuel-filter"
+                    v-model="filters.fuelId"
+                    @change="applyFilters()"
+                >
+                    <option value="">Todos los combustibles</option>
+                    <option
+                        v-for="fuel in fuels"
+                        :key="fuel.id"
+                        :value="String(fuel.id)"
+                    >
+                        {{ fuel.name }}
+                    </option>
+                </select>
+            </div>
+            <div>
+                <label for="sort-filter">Ordenar por</label>
+                <select
+                    id="sort-filter"
+                    v-model="filters.sort"
+                    @change="applyFilters()"
+                    aria-describedby="price-help"
+                >
+                    <option value="name-asc">Nombre: A–Z</option>
+                    <option value="name-desc">Nombre: Z–A</option>
+                    <option
+                        value="price-asc"
+                        :disabled="!filters.fuelId"
+                    >
+                        Precio: menor primero
+                    </option>
+                    <option
+                        value="price-desc"
+                        :disabled="!filters.fuelId"
+                    >
+                        Precio: mayor primero
+                    </option>
+                </select>
+                <small
+                    id="price-help"
+                    v-if="!filters.fuelId"
+                >
+                    Elige combustible para ordenar por precio.
+                </small>
+            </div>
+            <div class="actions">
+                <button
+                    type="submit"
+                    class="primary"
+                >
+                    Buscar
+                    <AppIcon name="search" />
+                </button>
+                <button
+                    v-if="hasFilters"
+                    type="button"
+                    @click="resetFilters"
+                >
+                    Limpiar
+                </button>
+            </div>
+        </form>
+        <p
+            v-if="catalogError"
+            class="notice-error"
+            role="alert"
+        >
+            No se han cargado los filtros. {{ catalogError }}
+            <button
+                type="button"
+                @click="loadCatalogs"
+            >
+                Reintentar
+            </button>
+        </p>
+    </aside>
+
+    <section
+        class="results"
+        aria-labelledby="results-title"
+        :aria-busy="loading"
+    >
+        <h2
+            id="results-title"
+            class="visually-hidden"
+        >
+            Resultados de la búsqueda
+        </h2>
+        <p
+            v-if="loading"
+            role="status"
+        >
+            Buscando las estaciones que encajan con tu ruta…
+        </p>
+        <p
+            v-else-if="error"
+            class="notice-error"
+            role="alert"
+        >
+            {{ error }}
+            <button
+                type="button"
+                @click="load"
+            >
+                Reintentar
+            </button>
+        </p>
+        <section
+            v-else-if="!result.totalItems"
+            class="empty-state"
+        >
+            <AppIcon name="search-x" />
+            <h2>No encontramos estaciones</h2>
+            <p>Prueba con otro rótulo, municipio o dirección, o amplía los filtros.</p>
+            <button
+                type="button"
+                class="primary"
+                @click="resetFilters"
+            >
+                Ver todas las estaciones
+            </button>
+        </section>
+        <div
+            v-else
+            class="station-list"
+        >
+            <StationCard
+                v-for="station in result.items"
+                :key="station.id"
+                :station="station"
+                :fuel-name="fuelName"
+            />
+        </div>
+        <PaginationNav
+            :page="result.page"
+            :total-pages="result.totalPages"
+            @change="applyFilters"
+        />
+    </section>
+</main>

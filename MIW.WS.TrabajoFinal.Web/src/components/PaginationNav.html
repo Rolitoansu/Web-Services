@@ -1,0 +1,60 @@
+<nav
+    v-if="totalPages > 1"
+    class="pagination"
+    aria-label="Paginación"
+>
+    <ul>
+        <li>
+            <button
+                type="button"
+                :disabled="page === 1"
+                @click="go(1)"
+            >
+                Primera
+            </button>
+        </li>
+        <li>
+            <button
+                type="button"
+                :disabled="page === 1"
+                aria-label="Página anterior"
+                @click="go(page - 1)"
+            >
+                ←
+            </button>
+        </li>
+        <li v-if="pages[0] > 1"><span aria-hidden="true">…</span></li>
+        <li
+            v-for="p in pages"
+            :key="p"
+        >
+            <button
+                type="button"
+                :aria-current="p === page ? 'page' : null"
+                @click="go(p)"
+            >
+                {{ p }}
+            </button>
+        </li>
+        <li v-if="pages[pages.length - 1] < totalPages"><span aria-hidden="true">…</span></li>
+        <li>
+            <button
+                type="button"
+                :disabled="page === totalPages"
+                aria-label="Página siguiente"
+                @click="go(page + 1)"
+            >
+                →
+            </button>
+        </li>
+        <li>
+            <button
+                type="button"
+                :disabled="page === totalPages"
+                @click="go(totalPages)"
+            >
+                Última
+            </button>
+        </li>
+    </ul>
+</nav>

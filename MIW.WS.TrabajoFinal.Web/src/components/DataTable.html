@@ -1,0 +1,106 @@
+<section
+    class="data-table"
+    :aria-label="caption"
+    :aria-busy="loading"
+>
+    <header>
+        <p role="status">{{ loading ? 'Cargando registros…' : range }}</p>
+        <label>
+            Filas por página
+            <select
+                :value="pageSize"
+                :disabled="loading"
+                @change="changeSize"
+            >
+                <option
+                    v-for="size in pageSizes"
+                    :key="size"
+                    :value="size"
+                >
+                    {{ size }}
+                </option>
+            </select>
+        </label>
+    </header>
+    <p
+        v-if="error"
+        class="notice-error"
+        role="alert"
+    >
+        {{ error }}
+        <button
+            type="button"
+            @click="$emit('retry')"
+        >
+            Reintentar
+        </button>
+    </p>
+    <div
+        v-else
+        class="panel table-scroll"
+    >
+        <table>
+            <caption class="visually-hidden">{{ caption }}</caption>
+            <thead>
+                <tr
+                    v-for="group in table.getHeaderGroups()"
+                    :key="group.id"
+                >
+                    <th
+                        v-for="header in group.headers"
+                        :key="header.id"
+                        scope="col"
+                        :aria-sort="ariaSort(header.column)"
+                    >
+                        <button
+                            v-if="header.column.getCanSort()"
+                            type="button"
+                            :disabled="loading"
+                            @click="toggleSort(header.column)"
+                        >
+                            <FlexRender :header="header" />
+                            <span aria-hidden="true">
+                                {{ header.column.getIsSorted() === 'desc' ? '↓' : '↑' }}
+                            </span>
+                        </button>
+                        <FlexRender
+                            v-else
+                            :header="header"
+                        />
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-if="loading"><td :colspan="columns.length">Cargando…</td></tr>
+                <template v-else>
+                    <tr
+                        v-for="row in table.getRowModel().rows"
+                        :key="row.id"
+                    >
+                        <td
+                            v-for="cell in row.getAllCells()"
+                            :key="cell.id"
+                        >
+                            <slot
+                                :name="cell.column.id"
+                                :row="row.original"
+                                :value="cell.getValue()"
+                            >
+                                <FlexRender :cell="cell" />
+                            </slot>
+                        </td>
+                    </tr>
+                    <tr v-if="!rows.length">
+                        <td :colspan="columns.length">No hay registros con estos filtros.</td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
+    <PaginationNav
+        v-if="!loading && !error"
+        :page="page"
+        :total-pages="table.getPageCount()"
+        @change="changePage"
+    />
+</section>

@@ -1,0 +1,11 @@
+<button
+    type="button"
+    class="favorite-button"
+    :disabled="busy"
+    :aria-pressed="isFavourite"
+    :aria-label="label"
+    :title="label"
+    @click="toggle"
+>
+    <AppIcon name="heart" />
+</button>

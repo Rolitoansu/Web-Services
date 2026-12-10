@@ -34,9 +34,7 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             if (fuelId.HasValue && !await _context.Combustibles.AnyAsync(c => c.CombustibleId == fuelId))
                 return BadRequest(new ProblemDetails { Title = "Filtro no válido", Detail = $"No existe el combustible {fuelId}." });
 
-            var query = _context.Estaciones.AsQueryable();
-            if (!string.IsNullOrWhiteSpace(search))
-                query = query.Where(e => e.Rotulo.Contains(search) || e.Direccion.Contains(search) || e.Localidad.Contains(search));
+            var query = _context.Estaciones.Search(search);
             if (municipalityId.HasValue) query = query.Where(e => e.MunicipioId == municipalityId);
             if (fuelId.HasValue) query = query.Where(e => e.Precios.Any(p => p.CombustibleId == fuelId));
 

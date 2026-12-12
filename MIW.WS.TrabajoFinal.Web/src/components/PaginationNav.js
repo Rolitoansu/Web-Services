@@ -1,6 +1,5 @@
 import { computed } from 'vue'
 
-// Se muestran las páginas cercanas a la actual sin generar enlaces para todo el listado.
 export default {
     name: 'PaginationNav',
     props: {

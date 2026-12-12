@@ -23,7 +23,6 @@ export default {
         watch(table.sort, (value) => {
             sort.value = value
         })
-        // Al quitar una favorita también se actualizan el total y los huecos de la página.
         watch(() => auth.favouriteIds.size, table.load)
 
         function changeSort() {

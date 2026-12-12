@@ -16,7 +16,6 @@ import ErrorPage from '../components/ErrorPage.vue'
 import FavouriteButton from '../components/FavouriteButton.vue'
 import StationStatus from '../components/StationStatus.vue'
 
-// El detalle vuelve a cargarse si cambia el identificador de la ruta.
 export default {
     name: 'StationDetailView',
     inheritAttrs: false,

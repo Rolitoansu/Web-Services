@@ -54,7 +54,6 @@ export default {
             })
         }
 
-        // La API ordena y pagina el conjunto completo; TanStack gestiona los controles de la tabla.
         const table = useTable({
             features,
             data: computed(() => props.rows),

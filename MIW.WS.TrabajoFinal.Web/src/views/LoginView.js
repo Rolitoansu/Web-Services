@@ -4,7 +4,6 @@ import { login } from '../auth'
 import AppIcon from '../components/AppIcon.vue'
 import PasswordInput from '../components/PasswordInput.vue'
 
-// Al iniciar sesión se recupera la ruta que el usuario quería visitar.
 export default {
     name: 'LoginView',
     components: { AppIcon, PasswordInput },

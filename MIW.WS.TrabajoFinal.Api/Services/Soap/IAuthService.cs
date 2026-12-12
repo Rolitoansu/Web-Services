@@ -1,6 +1,5 @@
 using System.ServiceModel;
 
-// Copia del contrato SOAP de MIW.WS.TrabajoFinal.Auth (Soap/IAuthService.cs).
 namespace MIW.WS.TrabajoFinal.Api.Services.Soap
 {
     [ServiceContract(Namespace = SoapNamespace.Value, Name = "AuthService")]

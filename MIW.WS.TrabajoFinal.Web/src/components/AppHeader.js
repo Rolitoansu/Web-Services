@@ -4,7 +4,6 @@ import { auth, logout } from '../auth'
 import AppIcon from './AppIcon.vue'
 import AppNavigation from './AppNavigation.vue'
 
-// El menú móvil se cierra al navegar, también al usar Atrás o Adelante.
 export default {
     name: 'AppHeader',
     components: { AppIcon, AppNavigation },

@@ -23,8 +23,8 @@ export async function loadSession() {
     if (!getToken()) return
     try {
         await loadUser()
-    } catch {
-        logout()
+    } catch (exception) {
+        if (exception.status === 401) logout()
     }
 }
 

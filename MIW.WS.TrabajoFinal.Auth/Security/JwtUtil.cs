@@ -31,7 +31,6 @@ namespace MIW.WS.TrabajoFinal.Auth.Security
 
             var descriptor = new SecurityTokenDescriptor
             {
-                // Información de la identidad del usuario.
                 Subject = new ClaimsIdentity(new[]
                 {
                     new Claim("sub", user.Id.ToString()),
@@ -40,16 +39,13 @@ namespace MIW.WS.TrabajoFinal.Auth.Security
                     new Claim("role", user.Role.ToString())
                 }),
 
-                // Emisor y destinatario.
                 Issuer = Issuer,
                 Audience = Audience,
 
-                // Condiciones temporales.
                 IssuedAt = now,
                 NotBefore = now,
                 Expires = now.Add(ExpirationTime),
 
-                // Protección mediante HMAC-SHA256.
                 SigningCredentials = new SigningCredentials(_key, SecurityAlgorithms.HmacSha256)
             };
 
@@ -60,19 +56,16 @@ namespace MIW.WS.TrabajoFinal.Auth.Security
         {
             var parameters = new TokenValidationParameters
             {
-                // Protección criptográfica y algoritmo admitido.
                 RequireSignedTokens = true,
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = _key,
                 ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
 
-                // Emisor y destinatario esperados.
                 ValidateIssuer = true,
                 ValidIssuer = Issuer,
                 ValidateAudience = true,
                 ValidAudience = Audience,
 
-                // Caducidad y validez temporal.
                 RequireExpirationTime = true,
                 ValidateLifetime = true,
                 ClockSkew = TimeSpan.Zero,

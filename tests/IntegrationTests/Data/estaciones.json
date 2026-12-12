@@ -1,0 +1,57 @@
+{
+  "Fecha": "01/12/2026 10:00:00",
+  "ResultadoConsulta": "OK",
+  "ListaEESSPrecio": [
+    {
+      "IDEESS": "1",
+      "IDMunicipio": "3456",
+      "Municipio": "Oviedo",
+      "Rótulo": "REPSOL",
+      "Horario": "L-D: 24H",
+      "Dirección": "CALLE URÍA, 1",
+      "Localidad": "OVIEDO",
+      "C.P.": "33001",
+      "Latitud": "43,3614",
+      "Longitud (WGS84)": "-5,8494",
+      "Margen": "D",
+      "Remisión": "dm",
+      "Tipo Venta": "P",
+      "Precio Gasoleo A": "1,599",
+      "Precio Gasolina 95 E5": "1,549"
+    },
+    {
+      "IDEESS": "2",
+      "IDMunicipio": "3300",
+      "Municipio": "Gijón",
+      "Rótulo": "CEPSA",
+      "Horario": "L-D: 24H",
+      "Dirección": "CALLE URÍA, 2",
+      "Localidad": "GIJÓN",
+      "C.P.": "33001",
+      "Latitud": "43,3614",
+      "Longitud (WGS84)": "-5,8494",
+      "Margen": "D",
+      "Remisión": "dm",
+      "Tipo Venta": "P",
+      "Precio Gasoleo A": "1,489",
+      "Precio Gasolina 95 E5": "1,499"
+    },
+    {
+      "IDEESS": "3",
+      "IDMunicipio": "3456",
+      "Municipio": "Oviedo",
+      "Rótulo": "ALSA",
+      "Horario": "L-D: 24H",
+      "Dirección": "CALLE URÍA, 3",
+      "Localidad": "OVIEDO",
+      "C.P.": "33001",
+      "Latitud": "43,3614",
+      "Longitud (WGS84)": "-5,8494",
+      "Margen": "D",
+      "Remisión": "dm",
+      "Tipo Venta": "P",
+      "Precio Gasoleo A": "1,529",
+      "Precio Gasolina 95 E5": ""
+    }
+  ]
+}

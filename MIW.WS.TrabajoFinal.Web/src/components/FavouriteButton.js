@@ -4,7 +4,6 @@ import { auth } from '../auth'
 import { showNotice } from '../notice'
 import AppIcon from './AppIcon.vue'
 
-// El conjunto de favoritas mantiene sincronizadas todas las tarjetas visibles.
 export default {
     name: 'FavouriteButton',
     components: { AppIcon },

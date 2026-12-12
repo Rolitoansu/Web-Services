@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using MIW.WS.TrabajoFinal.Api.Data;
 using MIW.WS.TrabajoFinal.Api.DTOs;
+using Microsoft.EntityFrameworkCore;
 using MIW.WS.TrabajoFinal.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,12 +14,14 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
     {
         private readonly SecurityService _securityService;
 
-        public UsersController(SecurityService securityService)
+        private readonly DataContext _context;
+
+        public UsersController(SecurityService securityService, DataContext context)
         {
+            _context = context;
             _securityService = securityService;
         }
 
-        // GET: api/v1/users/me
         [HttpGet("me")]
         public ActionResult<UserDTO> GetMe()
         {
@@ -29,7 +33,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
                 User.FindFirstValue(ClaimTypes.Role) ?? string.Empty);
         }
 
-        // GET: api/v1/users?page=1&limit=20&search=&role=
         [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<PagedResultDTO<AdminUserDTO>>> GetUsers(
@@ -49,7 +52,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             }
         }
 
-        // PATCH: api/v1/users/5/role
         [HttpPatch("{id}/role")]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<AdminUserDTO>> ChangeRole(long id, ChangeRoleRequestDTO request)
@@ -65,7 +67,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             }
         }
 
-        // DELETE: api/v1/users/5
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteUser(long id)
@@ -73,6 +74,7 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             try
             {
                 await _securityService.DeleteUserAsync(CurrentToken!, id);
+                await _context.Favoritos.Where(f => f.UserId == id).ExecuteDeleteAsync();
                 return NoContent();
             }
             catch (AuthServiceException ex)

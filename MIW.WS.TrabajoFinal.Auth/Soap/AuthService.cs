@@ -16,8 +16,11 @@ namespace MIW.WS.TrabajoFinal.Auth.Soap
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly PasswordHasher<User> _passwordHasher = new();
 
-        public AuthService(IHttpContextAccessor httpContextAccessor)
+        private readonly LoginAttempts _attempts;
+
+        public AuthService(IHttpContextAccessor httpContextAccessor, LoginAttempts attempts)
         {
+            _attempts = attempts;
             _httpContextAccessor = httpContextAccessor;
         }
 
@@ -27,17 +30,26 @@ namespace MIW.WS.TrabajoFinal.Auth.Soap
 
         public async Task<UserResponse> RegisterAsync(RegisterRequest request)
         {
-            if (string.IsNullOrWhiteSpace(request.Name) || !new EmailAddressAttribute().IsValid(request.Email))
-                throw Fault("InvalidData", "El nombre y un email válido son obligatorios.");
-            if (request.Password is null || request.Password.Length < 8)
-                throw Fault("InvalidData", "La contraseña debe tener al menos 8 caracteres.");
-            if (await Context.Users.AnyAsync(u => u.Email == request.Email))
+            var name = request.Name?.Trim() ?? string.Empty;
+            var email = request.Email?.Trim() ?? string.Empty;
+            if (name.Length is < 2 or > 50 || email.Length > 256 || !new EmailAddressAttribute().IsValid(email))
+                throw Fault("InvalidData", "El nombre (2-50 caracteres) y un email válido son obligatorios.");
+            if (request.Password is null || request.Password.Length is < 8 or > 128)
+                throw Fault("InvalidData", "La contraseña debe tener entre 8 y 128 caracteres.");
+            if (await Context.Users.AnyAsync(u => u.Email == email))
                 throw Fault("EmailAlreadyRegistered", "Ya existe un usuario con ese email.");
 
-            var user = new User(request.Name.Trim(), request.Email.Trim(), string.Empty);
+            var user = new User(name, email, string.Empty);
             user.Password = _passwordHasher.HashPassword(user, request.Password);
             Context.Users.Add(user);
-            await Context.SaveChangesAsync();
+            try
+            {
+                await Context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                throw Fault("EmailAlreadyRegistered", "Ya existe un usuario con ese email.");
+            }
 
             await LoggingService.LogInfo(HttpContext.Request, $"Usuario registrado: {user.Id}");
             return ToResponse(user);
@@ -45,16 +57,22 @@ namespace MIW.WS.TrabajoFinal.Auth.Soap
 
         public async Task<AuthToken> LoginAsync(LoginRequest request)
         {
-            var user = await Context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
+            var email = request.Email?.Trim() ?? string.Empty;
+            if (_attempts.IsBlocked(email))
+                throw Fault("TooManyAttempts", "Demasiados intentos fallidos. Espera unos minutos.");
 
-            bool validCredentials = user is not null &&
+            var user = await Context.Users.FirstOrDefaultAsync(u => u.Email == email);
+
+            bool validCredentials = user is not null && request.Password is not null &&
                 _passwordHasher.VerifyHashedPassword(user, user.Password, request.Password) != PasswordVerificationResult.Failed;
 
             if (!validCredentials)
             {
-                await LoggingService.LogWarning(HttpContext.Request, $"Login attempt failed for user: {request.Email}");
+                _attempts.Fail(email);
+                await LoggingService.LogWarning(HttpContext.Request, $"Login attempt failed for user: {email}");
                 throw Fault("InvalidCredentials", "Wrong credentials!");
             }
+            _attempts.Reset(email);
 
             await LoggingService.LogInfo(HttpContext.Request, $"Login correcto: {user!.Id}");
             return new AuthToken
@@ -73,7 +91,6 @@ namespace MIW.WS.TrabajoFinal.Auth.Soap
                 return new TokenValidation { IsValid = false };
             }
 
-            // Los datos salen de la BD para que un cambio de rol o un borrado se aplique al momento
             return new TokenValidation
             {
                 IsValid = true,

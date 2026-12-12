@@ -1,4 +1,3 @@
-/* Solo los componentes con una estructura propia necesitan una clase de entrada. */
 .visually-hidden {
     position: absolute;
     width: 1px;

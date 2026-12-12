@@ -1,4 +1,3 @@
-// La URL es la fuente de los filtros: se puede compartir y recuperar con Atrás.
 const firstValue = (value) => (Array.isArray(value) ? value[0] : value)
 const text = (value) =>
     String(firstValue(value) ?? '')

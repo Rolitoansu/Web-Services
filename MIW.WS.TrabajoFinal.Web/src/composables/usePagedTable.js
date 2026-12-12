@@ -3,7 +3,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api'
 import { PAGE_SIZES } from '../utils/pagination'
 
-// Los listados administrativos comparten carga, paginación y sincronización con la URL.
 export function usePagedTable(endpoint, { defaultSize = 15, defaultSort = '' } = {}) {
     const route = useRoute()
     const router = useRouter()
@@ -30,7 +29,6 @@ export function usePagedTable(endpoint, { defaultSize = 15, defaultSort = '' } =
                 sort: sort.value || undefined,
             })
             if (requestId === currentId) {
-                // Una baja puede dejar vacía la última página; se vuelve a la última que aún tiene filas.
                 if (data.totalPages > 0 && data.page > data.totalPages) {
                     router.replace({ query: { ...route.query, page: data.totalPages } })
                 } else {

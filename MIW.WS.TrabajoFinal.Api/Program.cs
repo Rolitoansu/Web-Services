@@ -8,6 +8,7 @@ using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer((document, context, cancellationToken) =>
@@ -20,6 +21,7 @@ builder.Services.AddOpenApi(options =>
         };
         return Task.CompletedTask;
     });
+    options.AddBearerSecurity();
 });
 
 RequireSettings(builder.Configuration, "ConnectionStrings:DefaultConnection", "ApplicationSettings:SecurityEndPoint", "ApplicationSettings:LoggingEndPoint", "ApplicationSettings:LoggingApiKey");
@@ -30,12 +32,12 @@ builder.Services.AddDbContext<DataContext>(options => { if (connectionString.Sta
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<SecurityService>();
 builder.Services.AddSingleton<LogsService>();
-// Carga inicial desde el Ministerio si la BD está vacía
 builder.Services.AddSingleton<MitmaService>();
 builder.Services.AddHostedService<DatabaseSeeder>();
 LoggingService.Initialize(builder.Configuration);
+builder.Services.AddHostedService<LoggingService>();
+ServiceCertificate.Initialize(builder.Configuration);
 
-// El token se valida contra el servicio Auth (SOAP) en cada petición
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).
  AddJwtBearer(options =>
  {
@@ -51,7 +53,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).
              }
 
              var securityService = context.HttpContext.RequestServices.GetRequiredService<SecurityService>();
-             var claims = await securityService.ValidateTokenAsync(token);
+             List<Claim>? claims;
+             try
+             {
+                 claims = await securityService.ValidateTokenAsync(token);
+             }
+             catch (AuthServiceException ex)
+             {
+                 await LoggingService.LogError(context.HttpContext.Request, "Auth no disponible: " + ex.Message);
+                 context.HttpContext.Items["AuthUnavailable"] = true;
+                 context.Fail(ex.Message);
+                 return;
+             }
              if (claims != null)
              {
                  var claimsIdentity = new ClaimsIdentity(claims, JwtBearerDefaults.AuthenticationScheme, ClaimTypes.Name, ClaimTypes.Role);
@@ -65,6 +78,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).
                  await LoggingService.LogWarning(context.HttpContext.Request, "Invalid token");
                  context.Fail("Invalid token!!");
              }
+         },
+         OnChallenge = async context =>
+         {
+             if (!context.HttpContext.Items.ContainsKey("AuthUnavailable")) return;
+             context.HandleResponse();
+             await Results.Problem(detail: "El servicio de autenticación no está disponible.",
+                 statusCode: StatusCodes.Status503ServiceUnavailable).ExecuteAsync(context.HttpContext);
          },
          OnAuthenticationFailed = context =>
          {
@@ -88,6 +108,12 @@ if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
 }
+else
+{
+    app.UseExceptionHandler();
+}
+app.UseStatusCodePages();
+app.UseCorrelationId();
 
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("ApplicationSettings:EnableSwagger"))
 {
@@ -113,6 +139,9 @@ app.Use(async (context, next) =>
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGet("/health", async (DataContext db) => await db.Database.CanConnectAsync()
+    ? Results.Ok(new { status = "Healthy" })
+    : Results.Json(new { status = "Unhealthy" }, statusCode: StatusCodes.Status503ServiceUnavailable));
 app.Run();
 
 static void RequireSettings(IConfiguration configuration, params string[] keys)

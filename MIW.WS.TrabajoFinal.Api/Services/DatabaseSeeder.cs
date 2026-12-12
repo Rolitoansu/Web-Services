@@ -27,7 +27,7 @@ namespace MIW.WS.TrabajoFinal.Api.Services
             {
                 var context = scope.ServiceProvider.GetRequiredService<DataContext>();
                 if (await context.Municipios.AnyAsync(stoppingToken) || await context.Estaciones.AnyAsync(stoppingToken))
-                    return; // ya se cargó en un arranque anterior
+                    return;
             }
 
             var retry = TimeSpan.FromMinutes(_configuration.GetValue("ApplicationSettings:SeedRetryMinutes", 1));

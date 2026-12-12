@@ -32,7 +32,6 @@ export default {
                 totalStations.value = stations.totalItems
                 totalMunicipalities.value = municipalities.totalItems
 
-                // Las dos listas se cargan a la vez y mantienen siempre el mismo orden.
                 const featured = FEATURED_FUELS.map((code) =>
                     fuels.items.find((fuel) => fuel.code === code),
                 ).filter(Boolean)

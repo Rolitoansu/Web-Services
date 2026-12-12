@@ -25,7 +25,6 @@ export default {
             { immediate: true },
         )
 
-        // La edición no modifica los datos originales hasta que el servicio confirma el cambio.
         watch(table.result, (result) => {
             names.value = Object.fromEntries(result.items.map((item) => [item.id, item.name]))
         })

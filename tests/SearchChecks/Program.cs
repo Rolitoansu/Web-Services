@@ -4,7 +4,6 @@ using MIW.WS.TrabajoFinal.Api.Model;
 using MIW.WS.TrabajoFinal.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
-// SQLite real en memoria: comprueba la traducción SQL, no una colección que ya está en memoria.
 await using var database = new DataContext(new DbContextOptionsBuilder<DataContext>()
     .UseSqlite("Data Source=:memory:").Options);
 await database.Database.OpenConnectionAsync();
@@ -38,14 +37,12 @@ foreach (var (search, expected) in cases)
     if (!actual.SequenceEqual(expected)) throw new Exception($"Búsqueda incorrecta: {search}");
 }
 
-// La búsqueda se combina con los filtros y se pagina después de ordenar por el precio vigente.
 var controller = new GasStationsController(database);
 var response = await controller.GetGasStations("oviedo", 1, 1, "price-asc", 2, 1);
 var page = response.Value ?? throw new Exception("El controlador no devolvió resultados.");
 if (page.TotalItems != 2 || page.TotalPages != 2 || page.Items.Single().Id != 1)
     throw new Exception("La búsqueda no respeta filtros, ordenación o paginación.");
 
-// La misma expresión debe poder traducirse para el despliegue con SQL Server, sin abrir una conexión.
 await using var sqlServer = new DataContext(new DbContextOptionsBuilder<DataContext>()
     .UseSqlServer("Server=localhost;Database=SearchChecks;Integrated Security=true;TrustServerCertificate=true").Options);
 _ = sqlServer.Estaciones.Search("gijon repsol").ToQueryString();

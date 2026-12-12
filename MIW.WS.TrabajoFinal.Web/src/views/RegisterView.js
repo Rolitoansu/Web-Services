@@ -6,7 +6,6 @@ import { showNotice } from '../notice'
 import AppIcon from '../components/AppIcon.vue'
 import PasswordInput from '../components/PasswordInput.vue'
 
-// La validación local evita enviar un formulario incompleto al servicio de registro.
 export default {
     name: 'RegisterView',
     components: { AppIcon, PasswordInput },

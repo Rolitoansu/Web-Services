@@ -16,13 +16,12 @@ namespace MIW.WS.TrabajoFinal.Api.Services
             _configuration = configuration;
         }
 
-        // Devuelve null si el servicio de Logging no responde correctamente
         public async Task<PagedResultDTO<LogDTO>?> GetLogsAsync(string token, string? service, string? level,
             DateTime? from, DateTime? to, int page, int limit)
         {
             var options = new RestClientOptions(_configuration.GetValue<string>("ApplicationSettings:LoggingEndPoint")!)
             {
-                RemoteCertificateValidationCallback = (sender, certificate, chain, errors) => true,
+                RemoteCertificateValidationCallback = (_, certificate, _, errors) => ServiceCertificate.IsTrusted(certificate, errors),
                 Timeout = TimeSpan.FromSeconds(10)
             };
             var request = new RestRequest();

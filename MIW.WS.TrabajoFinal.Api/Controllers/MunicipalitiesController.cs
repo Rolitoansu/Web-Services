@@ -19,7 +19,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             _context = context;
         }
 
-        // GET: api/v1/municipalities?page=1&limit=20&sort=name-asc&search=texto
         [HttpGet]
         [AllowAnonymous]
         public async Task<ActionResult<PagedResultDTO<MunicipalityDTO>>> GetMunicipalities(
@@ -45,7 +44,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
                 query.Select(m => new MunicipalityDTO(m.MunicipioId, m.Nombre, m.Estaciones.Count)), page, limit);
         }
 
-        // GET: api/v1/municipalities/5
         [HttpGet("{id}")]
         [AllowAnonymous]
         public async Task<ActionResult<MunicipalityDTO>> GetMunicipality(int id)
@@ -56,7 +54,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             return municipality is null ? NotFound() : municipality;
         }
 
-        // POST: api/v1/municipalities
         [HttpPost]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<MunicipalityDTO>> PostMunicipality(MunicipalityCreateRequest request)
@@ -73,7 +70,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             return CreatedAtAction(nameof(GetMunicipality), new { id }, new MunicipalityDTO(id, municipio.Nombre, 0));
         }
 
-        // PATCH: api/v1/municipalities/5
         [HttpPatch("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<MunicipalityDTO>> PatchMunicipality(int id, MunicipalityPatchRequest request)
@@ -88,7 +84,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             return await GetMunicipality(id);
         }
 
-        // DELETE: api/v1/municipalities/5
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteMunicipality(int id)

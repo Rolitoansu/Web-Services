@@ -21,8 +21,8 @@
                 Da de alta una estación de servicio que no aparece en los datos del Ministerio.
             </p>
             <p v-else>
-                Modifica los datos de la estación. Los precios que indiques se registran con fecha
-                de hoy.
+                Modifica los datos de la estación. Solo los precios que cambies se registran con
+                fecha de hoy.
             </p>
         </div>
     </div>
@@ -115,6 +115,7 @@
                 <input
                     id="latitude"
                     v-model="form.latitude"
+                    required
                     inputmode="decimal"
                 />
             </div>
@@ -123,6 +124,7 @@
                 <input
                     id="longitude"
                     v-model="form.longitude"
+                    required
                     inputmode="decimal"
                 />
             </div>

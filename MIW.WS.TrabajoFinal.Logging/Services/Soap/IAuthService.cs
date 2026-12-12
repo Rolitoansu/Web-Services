@@ -3,8 +3,6 @@ using System.ServiceModel;
 
 namespace MIW.WS.TrabajoFinal.Logging.Services.Soap
 {
-    // Copia (parcial) del contrato SOAP de MIW.WS.TrabajoFinal.Auth.
-    // El nombre del servicio, el namespace y los nombres de operaciones y tipos deben coincidir.
 
     public static class SoapNamespace
     {

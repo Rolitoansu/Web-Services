@@ -10,12 +10,9 @@ public static class StationSearch
     {
         if (string.IsNullOrWhiteSpace(search)) return stations;
 
-        // Cada palabra puede aparecer en un campo distinto: «repsol oviedo» también es una búsqueda válida.
         var terms = Normalize(search).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Distinct();
         foreach (var term in terms)
         {
-            // SQLite distingue mayúsculas en Contains y no convierte las vocales acentuadas con lower().
-            // Replace se traduce a SQL en ambos proveedores; el filtro se aplica antes de paginar.
             stations = stations.Where(station =>
                 (station.Rotulo + " " + station.Direccion + " " + station.Localidad + " " +
                  station.Municipio.Nombre + " " + station.CodigoPostal)

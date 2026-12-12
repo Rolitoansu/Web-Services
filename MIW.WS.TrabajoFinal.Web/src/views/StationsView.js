@@ -47,7 +47,6 @@ export default {
                     ...stationQuery(filters, route.query.page),
                     limit: PAGE_SIZE,
                 })
-                // Una respuesta lenta no debe sustituir los resultados de una búsqueda más reciente.
                 if (currentId === requestId) result.value = data
             } catch (exception) {
                 if (currentId === requestId)

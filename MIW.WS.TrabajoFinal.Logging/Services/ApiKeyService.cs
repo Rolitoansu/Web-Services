@@ -21,7 +21,6 @@ namespace MIW.WS.TrabajoFinal.Logging.Services
             foreach (var entry in _configuration.GetSection("ApplicationSettings:ApiKeys").GetChildren())
             {
                 if (string.IsNullOrEmpty(entry.Value)) continue;
-                // Comparación en tiempo constante
                 if (CryptographicOperations.FixedTimeEquals(provided, Encoding.UTF8.GetBytes(entry.Value)))
                     return entry.Key;
             }

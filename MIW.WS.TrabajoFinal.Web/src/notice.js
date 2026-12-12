@@ -1,6 +1,5 @@
 import { reactive } from 'vue'
 
-// Mensaje que se muestra una vez, normalmente tras una redirección.
 export const notice = reactive({ text: '', type: 'success', pending: false })
 
 export function showNotice(text, type = 'success') {

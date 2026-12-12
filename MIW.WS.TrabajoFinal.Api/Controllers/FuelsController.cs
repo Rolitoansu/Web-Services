@@ -18,7 +18,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             _context = context;
         }
 
-        // GET: api/v1/fuels?page=1&limit=20&sort=name-asc
         [HttpGet]
         [AllowAnonymous]
         public async Task<ActionResult<PagedResultDTO<FuelDTO>>> GetFuels(
@@ -41,7 +40,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
                 query.Select(c => new FuelDTO(c.CombustibleId, c.Codigo, c.Nombre)), page, limit);
         }
 
-        // GET: api/v1/fuels/5
         [HttpGet("{id}")]
         [AllowAnonymous]
         public async Task<ActionResult<FuelDTO>> GetFuel(int id)
@@ -50,7 +48,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             return c is null ? NotFound() : new FuelDTO(c.CombustibleId, c.Codigo, c.Nombre);
         }
 
-        // PATCH: api/v1/fuels/5
         [HttpPatch("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<FuelDTO>> PatchFuel(int id, FuelPatchRequest request)
@@ -72,7 +69,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             return new FuelDTO(c.CombustibleId, c.Codigo, c.Nombre);
         }
 
-        // DELETE: api/v1/fuels/5
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteFuel(int id)

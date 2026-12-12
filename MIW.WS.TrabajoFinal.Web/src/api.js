@@ -63,9 +63,7 @@ async function request(method, path, { query, body } = {}) {
         let data = {}
         try {
             data = await response.json()
-        } catch {
-            // respuesta sin cuerpo JSON
-        }
+        } catch {}
         const message =
             data.detail ??
             data.message ??
@@ -86,7 +84,6 @@ export const api = {
     delete: (path) => request('DELETE', path),
 }
 
-// Recorre todas las páginas de un listado paginado.
 export async function getAll(path, query = {}) {
     const items = []
     for (let page = 1; ; page++) {

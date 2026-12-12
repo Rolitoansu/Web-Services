@@ -22,7 +22,6 @@ namespace MIW.WS.TrabajoFinal.Logging.Controllers
             _apiKeyService = apiKeyService;
         }
 
-        // GET: api/Logs?service=&level=&from=&to=&page=1&pageSize=20  [admin]
         [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<PagedResultDTO<Log>>> GetLogs(
@@ -31,7 +30,7 @@ namespace MIW.WS.TrabajoFinal.Logging.Controllers
             [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
             if (page < 1 || pageSize < 1 || pageSize > MaxPageSize)
-                return BadRequest(new { message = $"page debe ser >= 1 y pageSize estar entre 1 y {MaxPageSize}." });
+                return Problem(detail: $"page debe ser >= 1 y pageSize estar entre 1 y {MaxPageSize}.", statusCode: StatusCodes.Status400BadRequest);
 
             var query = _context.Logs.AsQueryable();
             if (!string.IsNullOrWhiteSpace(service)) query = query.Where(l => l.Service.Contains(service));
@@ -46,7 +45,6 @@ namespace MIW.WS.TrabajoFinal.Logging.Controllers
             return new PagedResultDTO<Log>(items, page, pageSize, total, (int)Math.Ceiling(total / (double)pageSize));
         }
 
-        // GET: api/Logs/5  [admin]
         [HttpGet("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<Log>> GetLog(long id)
@@ -59,16 +57,18 @@ namespace MIW.WS.TrabajoFinal.Logging.Controllers
             return log;
         }
 
-        // POST: api/Logs  [servicios, cabecera X-Api-Key]
-        // Los logs son inmutables: no hay PUT ni DELETE.
         [HttpPost]
         [AllowAnonymous]
-        public async Task<ActionResult<Log>> PostLog(Log log)
+        public async Task<ActionResult<Log>> PostLog(LogRequest request)
         {
             if (_apiKeyService.Validate(Request.Headers[ApiKeyService.HeaderName]) is null)
                 return Unauthorized(new ProblemDetails { Title = "No autorizado", Detail = $"Cabecera {ApiKeyService.HeaderName} ausente o no válida." });
 
-            log.Id = 0;
+            var log = new Log
+            {
+                Service = request.Service, Resource = request.Resource, Method = request.Method,
+                Message = request.Message, Level = request.Level
+            };
             _context.Logs.Add(log);
             await _context.SaveChangesAsync();
 

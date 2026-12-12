@@ -1,7 +1,5 @@
 using System.Runtime.Serialization;
 
-// Copia de los contratos de datos de MIW.WS.TrabajoFinal.Auth (Payloads/Payloads.cs).
-// Nombres, namespace y orden de los DataMember deben coincidir con los del servicio.
 namespace MIW.WS.TrabajoFinal.Api.Services.Soap
 {
     public static class SoapNamespace

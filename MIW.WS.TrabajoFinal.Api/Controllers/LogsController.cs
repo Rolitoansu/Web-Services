@@ -16,7 +16,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             _logsService = logsService;
         }
 
-        // GET: api/v1/logs?page=1&limit=20&service=&level=&from=&to=
         [HttpGet]
         public async Task<ActionResult<PagedResultDTO<LogDTO>>> GetLogs(
             [FromQuery] string? service, [FromQuery] string? level,

@@ -19,9 +19,11 @@ builder.Services.AddDbContext<DataContext>(options => { if (connectionString.Sta
 
 builder.Services.AddHttpContextAccessor();
 LoggingService.Initialize(builder.Configuration);
+builder.Services.AddHostedService<LoggingService>();
+ServiceCertificate.Initialize(builder.Configuration);
+builder.Services.AddSingleton<LoginAttempts>();
 JwtUtil.Initialize(builder.Configuration);
 
-// SOAP (CoreWCF)
 builder.Services.AddServiceModelServices();
 builder.Services.AddServiceModelMetadata();
 builder.Services.AddSingleton<IServiceBehavior, UseRequestHeadersForMetadataAddressBehavior>();
@@ -39,7 +41,6 @@ using (var serviceScope = app.Services.GetRequiredService<IServiceScopeFactory>(
     var context = serviceScope.ServiceProvider.GetRequiredService<DataContext>();
     context.Database.EnsureCreated();
 
-    // Administrador inicial (ApplicationSettings:AdminEmail / AdminPassword)
     var adminEmail = app.Configuration.GetValue<string>("ApplicationSettings:AdminEmail");
     var adminPassword = app.Configuration.GetValue<string>("ApplicationSettings:AdminPassword");
     if (!string.IsNullOrEmpty(adminEmail) && !string.IsNullOrEmpty(adminPassword) && !context.Users.Any(u => u.Role == Role.Admin))
@@ -51,23 +52,26 @@ using (var serviceScope = app.Services.GetRequiredService<IServiceScopeFactory>(
     }
 }
 
+app.UseCorrelationId();
 app.Use(async (context, next) =>
 {
     await LoggingService.LogInfo(context.Request, "Request received");
     await next();
 });
 
+app.MapGet("/health", async (DataContext db) => await db.Database.CanConnectAsync()
+    ? Results.Ok(new { status = "Healthy" })
+    : Results.Json(new { status = "Unhealthy" }, statusCode: StatusCodes.Status503ServiceUnavailable));
+
 app.UseServiceModel(serviceBuilder =>
 {
     serviceBuilder.AddService<AuthService>(options =>
         options.DebugBehavior.IncludeExceptionDetailInFaults = app.Environment.IsDevelopment());
     serviceBuilder.AddServiceEndpoint<AuthService, IAuthService>(new BasicHttpBinding(BasicHttpSecurityMode.None), "/AuthService.svc");
-    // Endpoint HTTPS solo si el servicio escucha por HTTPS
     if ((app.Configuration["urls"] ?? string.Empty).Contains("https://"))
         serviceBuilder.AddServiceEndpoint<AuthService, IAuthService>(new BasicHttpBinding(BasicHttpSecurityMode.Transport), "/AuthService.svc");
 });
 
-// WSDL en /AuthService.svc?wsdl
 var serviceMetadataBehavior = app.Services.GetRequiredService<ServiceMetadataBehavior>();
 serviceMetadataBehavior.HttpGetEnabled = true;
 serviceMetadataBehavior.HttpsGetEnabled = true;

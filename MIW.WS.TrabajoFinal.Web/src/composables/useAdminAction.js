@@ -1,6 +1,5 @@
 import { ref } from 'vue'
 
-// Evita envíos repetidos y conserva un mensaje junto a la tabla que se acaba de modificar.
 export function useAdminAction(reload) {
     const busy = ref(false)
     const message = ref(null)

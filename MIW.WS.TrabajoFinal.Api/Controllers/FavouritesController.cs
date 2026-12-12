@@ -19,8 +19,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             _context = context;
         }
 
-        // GET: api/v1/users/favourites/gas-stations?page=1&limit=20&sort=name-asc
-        // sort: name-asc | name-desc | added-asc | added-desc
         [HttpGet]
         public async Task<ActionResult<PagedResultDTO<FavouriteGasStationDTO>>> GetFavourites(
             [FromQuery] string sort = "name-asc", [FromQuery] int page = 1, [FromQuery] int limit = 20)
@@ -49,8 +47,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
                 f.FechaAlta)), page, limit);
         }
 
-        // POST: api/v1/users/favourites/gas-stations/5
-        // 201 si se añade, 200 si ya era favorita
         [HttpPost("{gasStationId}")]
         public async Task<IActionResult> AddFavourite(int gasStationId)
         {
@@ -68,7 +64,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             return Created($"/api/v1/gas-stations/{gasStationId}", null);
         }
 
-        // DELETE: api/v1/users/favourites/gas-stations/5
         [HttpDelete("{gasStationId}")]
         public async Task<IActionResult> RemoveFavourite(int gasStationId)
         {

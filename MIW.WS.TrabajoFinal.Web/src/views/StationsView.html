@@ -12,7 +12,6 @@
     </nav>
     <header class="page-heading">
         <div>
-            <p class="eyebrow">Encuentra tu próxima parada</p>
             <h1>Estaciones de servicio</h1>
             <p aria-live="polite">
                 {{ loading ? 'Buscando estaciones…' : `${result.totalItems} estaciones encontradas`
@@ -30,7 +29,6 @@
         </RouterLink>
     </header>
 
-    <!-- En móvil se pliegan los mismos filtros; no se duplica el formulario. -->
     <aside
         class="filters"
         aria-label="Filtros de búsqueda"
@@ -38,7 +36,7 @@
         <header>
             <h2>
                 <AppIcon name="sliders-horizontal" />
-                Afina tu búsqueda
+                Filtros
             </h2>
             <button
                 type="button"
@@ -57,7 +55,7 @@
             @submit.prevent="submitFilters"
         >
             <div>
-                <label for="station-search">Dónde o qué buscas</label>
+                <label for="station-search">Buscar</label>
                 <input
                     id="station-search"
                     v-model="filters.search"
@@ -176,7 +174,7 @@
             v-if="loading"
             role="status"
         >
-            Buscando las estaciones que encajan con tu ruta…
+            Cargando estaciones…
         </p>
         <p
             v-else-if="error"
@@ -196,8 +194,8 @@
             class="empty-state"
         >
             <AppIcon name="search-x" />
-            <h2>No encontramos estaciones</h2>
-            <p>Prueba con otro rótulo, municipio o dirección, o amplía los filtros.</p>
+            <h2>No hay estaciones</h2>
+            <p>Cambia la búsqueda o quita algún filtro.</p>
             <button
                 type="button"
                 class="primary"

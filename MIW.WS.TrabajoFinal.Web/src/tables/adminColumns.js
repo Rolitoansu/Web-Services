@@ -1,6 +1,5 @@
 import { formatDate, formatDateTime } from '../utils/format'
 
-// Solo se habilita la ordenación que admite cada endpoint de la API.
 export const municipalityColumns = [
     { accessorKey: 'id', header: 'Id', enableSorting: false },
     { accessorKey: 'name', header: 'Nombre', enableSorting: true },

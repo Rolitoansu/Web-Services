@@ -1,5 +1,3 @@
-// Horario del Ministerio ("L-D: 24H", "L-V: 06:00-22:00; S: 08:00-14:00"...).
-// Devuelve null si no se entiende el formato.
 const DAYS = 'LMXJVSD'
 const BLOCK =
     /([LMXJVSD](?:\s*[-,]\s*[LMXJVSD])*)\s*:\s*(24H|\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}(?:\s*(?:Y|,)\s*\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})*)/g
@@ -26,7 +24,7 @@ export function isOpen(schedule, now = new Date()) {
     const blocks = [...schedule.toUpperCase().matchAll(BLOCK)]
     if (blocks.length === 0) return null
 
-    const today = (now.getDay() + 6) % 7 // lunes = 0
+    const today = (now.getDay() + 6) % 7
     const minutes = now.getHours() * 60 + now.getMinutes()
 
     for (const [, daysText, ranges] of blocks) {

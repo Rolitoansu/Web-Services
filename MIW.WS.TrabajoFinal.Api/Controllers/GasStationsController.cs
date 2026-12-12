@@ -19,8 +19,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             _context = context;
         }
 
-        // GET: api/v1/gas-stations?page=1&limit=20&sort=name-asc&search=texto&municipalityId=5&fuelId=1
-        // sort: name-asc | name-desc | price-asc | price-desc (price-* requiere fuelId)
         [HttpGet]
         [AllowAnonymous]
         public async Task<ActionResult<PagedResultDTO<GasStationDTO>>> GetGasStations(
@@ -38,7 +36,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             if (municipalityId.HasValue) query = query.Where(e => e.MunicipioId == municipalityId);
             if (fuelId.HasValue) query = query.Where(e => e.Precios.Any(p => p.CombustibleId == fuelId));
 
-            // Precio vigente: el de la fecha más reciente
             var fid = fuelId ?? 0;
             var rows = query.Select(e => new
             {
@@ -65,7 +62,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
                 fuelId.HasValue ? r.Price : null)), page, limit);
         }
 
-        // GET: api/v1/gas-stations/5  (incluye el precio vigente de cada combustible)
         [HttpGet("{id}")]
         [AllowAnonymous]
         public async Task<ActionResult<GasStationDetailDTO>> GetGasStation(int id)
@@ -86,7 +82,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
                 e.Margen, e.Remision, e.TipoVenta, e.UltimaActualizacion, prices);
         }
 
-        // POST: api/v1/gas-stations
         [HttpPost]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<GasStationDetailDTO>> PostGasStation(GasStationRequest request)
@@ -104,7 +99,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             return CreatedAtAction(nameof(GetGasStation), new { id = estacion.EstacionDeServicioId }, created.Value);
         }
 
-        // PUT: api/v1/gas-stations/5  (sustituye todos los datos de la estación)
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<GasStationDetailDTO>> PutGasStation(int id, GasStationRequest request)
@@ -122,7 +116,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             return await GetGasStation(id);
         }
 
-        // DELETE: api/v1/gas-stations/5  (borra también su histórico de precios)
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteGasStation(int id)
@@ -158,21 +151,23 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             e.Localidad = r.Locality.Trim();
             e.CodigoPostal = r.PostalCode;
             e.MunicipioId = r.MunicipalityId;
-            e.Latitud = r.Latitude;
-            e.Longitud = r.Longitude;
+            e.Latitud = r.Latitude!.Value;
+            e.Longitud = r.Longitude!.Value;
             e.Horario = r.Schedule.Trim();
             e.Margen = r.Margin ?? "N";
             e.Remision = r.Remission ?? "dm";
             e.TipoVenta = r.SaleType ?? "P";
             e.UltimaActualizacion = DateTime.Now;
 
-            // Los precios se guardan con la fecha de hoy
             var hoy = DateOnly.FromDateTime(DateTime.Now);
             foreach (var p in r.Prices ?? [])
             {
-                var existente = e.Precios.FirstOrDefault(x => x.CombustibleId == p.FuelId && x.Fecha == hoy);
-                if (existente is not null) existente.Precio = Math.Round(p.Price, 3);
-                else e.Precios.Add(new PrecioCombustible { CombustibleId = p.FuelId, Fecha = hoy, Precio = Math.Round(p.Price, 3) });
+                var precio = Math.Round(p.Price, 3);
+                var vigente = e.Precios.Where(x => x.CombustibleId == p.FuelId).MaxBy(x => x.Fecha);
+                if (vigente?.Precio == precio) continue;
+
+                if (vigente?.Fecha == hoy) vigente.Precio = precio;
+                else e.Precios.Add(new PrecioCombustible { CombustibleId = p.FuelId, Fecha = hoy, Precio = precio });
             }
         }
     }

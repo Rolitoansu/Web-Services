@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MIW.WS.TrabajoFinal.Api.Controllers
 {
-    // Login y registro: se reenvían al servicio Auth (SOAP).
     [Route("api/v1/auth")]
     [AllowAnonymous]
     public class AuthController : ApiControllerBase
@@ -17,7 +16,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             _securityService = securityService;
         }
 
-        // POST: api/v1/auth/login
         [HttpPost("login")]
         public async Task<ActionResult<TokenDTO>> Login(LoginRequestDTO request)
         {
@@ -33,7 +31,6 @@ namespace MIW.WS.TrabajoFinal.Api.Controllers
             }
         }
 
-        // POST: api/v1/auth/register
         [HttpPost("register")]
         public async Task<ActionResult<AdminUserDTO>> Register(RegisterRequestDTO request)
         {

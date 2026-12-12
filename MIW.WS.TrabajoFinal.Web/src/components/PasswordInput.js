@@ -1,7 +1,6 @@
 import { computed, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
 
-// La visibilidad solo afecta a este campo; el valor se comunica al formulario con v-model.
 export default {
     name: 'PasswordInput',
     components: { AppIcon },

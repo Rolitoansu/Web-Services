@@ -2,22 +2,14 @@
     id="contenido"
     class="home"
 >
-    <!-- El buscador comparte los mismos parámetros que el listado de estaciones. -->
     <section
         class="hero"
         aria-labelledby="home-title"
     >
         <div>
-            <p class="eyebrow">Asturias · Comparador de combustible</p>
-            <h1 id="home-title">
-                Tu próxima parada,
-                <br />
-                <em>a mejor precio.</em>
-            </h1>
-            <p>
-                Encuentra dónde repostar, compara los precios y guarda las estaciones que te vienen
-                de camino.
-            </p>
+            <p class="eyebrow">Precios de combustible en Asturias</p>
+            <h1 id="home-title">Gasolineras de Asturias</h1>
+            <p>Busca estaciones, compara precios y guarda tus favoritas.</p>
             <form
                 class="home-search"
                 role="search"
@@ -34,14 +26,13 @@
                     id="home-search"
                     v-model="search"
                     type="search"
-                    placeholder="¿Dónde vas a repostar?"
+                    placeholder="Estación, municipio o dirección"
                 />
                 <button
                     type="submit"
                     class="primary"
                 >
                     Buscar estaciones
-                    <span aria-hidden="true">↗</span>
                 </button>
             </form>
             <nav
@@ -55,18 +46,12 @@
                     :to="{ name: 'stations', query: { search: city } }"
                 >
                     {{ city }}
-                    <span aria-hidden="true">↗</span>
                 </RouterLink>
             </nav>
         </div>
         <aside aria-label="Cobertura del comparador">
             <AppIcon name="map" />
-            <p class="eyebrow">De aquí, para tu ruta</p>
-            <h2>
-                Asturias,
-                <br />
-                de punta a punta.
-            </h2>
+            <h2>Datos disponibles</h2>
             <dl class="stats">
                 <div>
                     <dt>Estaciones</dt>
@@ -112,14 +97,12 @@
     >
         <header>
             <div>
-                <p class="eyebrow">Para estirar un poco más el depósito</p>
-                <h2 :id="`fuel-${group.fuel.id}`">{{ group.fuel.name }} al mejor precio</h2>
+                <h2 :id="`fuel-${group.fuel.id}`">{{ group.fuel.name }}: precios más bajos</h2>
             </div>
             <RouterLink
                 :to="{ name: 'stations', query: { fuelId: group.fuel.id, sort: 'price-asc' } }"
             >
                 Comparar todas
-                <span aria-hidden="true">↗</span>
             </RouterLink>
         </header>
         <div class="station-list">
@@ -141,18 +124,18 @@
     >
         <article>
             <AppIcon name="sliders-horizontal" />
-            <h2>Compara a tu manera</h2>
-            <p>Elige municipio y combustible. Ordena por precio y encuentra tu próxima parada.</p>
+            <h2>Comparar precios</h2>
+            <p>Filtra por municipio y combustible y ordena por precio.</p>
         </article>
         <article>
             <AppIcon name="heart" />
-            <h2>Ten tus favoritas a mano</h2>
+            <h2>Favoritas</h2>
             <p>Guarda las estaciones habituales y vuelve a consultarlas desde tu perfil.</p>
         </article>
         <article>
             <AppIcon name="map-pin" />
-            <h2>Encuentra el camino</h2>
-            <p>Consulta horarios, dirección y ubicación antes de ponerte en marcha.</p>
+            <h2>Ubicación y horarios</h2>
+            <p>Cada estación muestra su horario, dirección y mapa.</p>
         </article>
     </section>
 </main>

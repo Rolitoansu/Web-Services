@@ -1,6 +1,9 @@
 using System.Net;
+using System.Net.Security;
 using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
+using System.IdentityModel.Selectors;
+using System.IdentityModel.Tokens;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
 using System.ServiceModel.Security;
@@ -18,21 +21,40 @@ namespace MIW.WS.TrabajoFinal.Api.Services
         }
     }
 
+    internal sealed class PinnedCertificateValidator : X509CertificateValidator
+    {
+        public override void Validate(X509Certificate2 certificate)
+        {
+            using var chain = new X509Chain();
+            var errors = chain.Build(certificate) ? SslPolicyErrors.None : SslPolicyErrors.RemoteCertificateChainErrors;
+            if (!ServiceCertificate.IsTrusted(certificate, errors))
+                throw new SecurityTokenValidationException("Certificado del servicio Auth no reconocido.");
+        }
+    }
+
     public class SecurityService
     {
         private readonly IConfiguration _configuration;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public SecurityService(IConfiguration configuration)
+        public SecurityService(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
         {
             _configuration = configuration;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<List<Claim>?> ValidateTokenAsync(string token)
         {
             TokenValidation response;
+            Task<TokenValidation> Validate() => CallAsync(c => c.ValidateTokenAsync(new ValidateTokenRequest { Token = token }));
             try
             {
-                response = await CallAsync(c => c.ValidateTokenAsync(new ValidateTokenRequest { Token = token }));
+                response = await Validate();
+            }
+            catch (AuthServiceException ex) when (ex.StatusCode == 503)
+            {
+                await Task.Delay(200);
+                response = await Validate();
             }
             catch (AuthServiceException ex)
             {
@@ -74,11 +96,13 @@ namespace MIW.WS.TrabajoFinal.Api.Services
             Binding binding = endpoint.Scheme == Uri.UriSchemeHttps
                 ? new BasicHttpBinding(BasicHttpSecurityMode.Transport)
                 : new BasicHttpBinding(BasicHttpSecurityMode.None);
+            binding.OpenTimeout = binding.SendTimeout = TimeSpan.FromSeconds(5);
 
             var factory = new ChannelFactory<IAuthService>(binding, new EndpointAddress(endpoint));
             factory.Credentials.ServiceCertificate.SslCertificateAuthentication = new X509ServiceCertificateAuthentication
             {
-                CertificateValidationMode = X509CertificateValidationMode.None,
+                CertificateValidationMode = X509CertificateValidationMode.Custom,
+                CustomCertificateValidator = new PinnedCertificateValidator(),
                 RevocationMode = X509RevocationMode.NoCheck
             };
             var channel = factory.CreateChannel();
@@ -86,15 +110,13 @@ namespace MIW.WS.TrabajoFinal.Api.Services
             try
             {
                 Task<T> call;
-                // OperationContextScope no se puede cerrar desde otro hilo: la llamada se espera fuera.
                 using (new OperationContextScope((IContextChannel)channel))
                 {
-                    if (token is not null)
-                    {
-                        var http = new HttpRequestMessageProperty();
-                        http.Headers[HttpRequestHeader.Authorization] = "Bearer " + token;
-                        OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = http;
-                    }
+                    var http = new HttpRequestMessageProperty();
+                    if (token is not null) http.Headers[HttpRequestHeader.Authorization] = "Bearer " + token;
+                    var correlationId = CorrelationId.Get(_httpContextAccessor.HttpContext);
+                    if (correlationId is not null) http.Headers[CorrelationId.HeaderName] = correlationId;
+                    OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = http;
                     call = operation(channel);
                 }
                 var result = await call;
@@ -112,6 +134,7 @@ namespace MIW.WS.TrabajoFinal.Api.Services
                     "Forbidden" => 403,
                     "UserNotFound" => 404,
                     "EmailAlreadyRegistered" => 409,
+                    "TooManyAttempts" => 429,
                     _ => 400
                 };
                 throw new AuthServiceException(status, ex.Message);

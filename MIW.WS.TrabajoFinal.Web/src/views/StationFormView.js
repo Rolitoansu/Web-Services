@@ -3,7 +3,6 @@ import { useRouter } from 'vue-router'
 import { api, getAll } from '../api'
 import { showNotice } from '../notice'
 
-// El mismo formulario sirve para altas y edición; los precios vacíos se omiten del envío.
 export default {
     name: 'StationFormView',
     props: { id: String },
@@ -78,6 +77,13 @@ export default {
             if (!/^\d{5}$/.test(form.postalCode)) {
                 fieldErrors.value.postalCode = 'El código postal debe tener 5 dígitos.'
                 return
+            }
+
+            for (const key of ['latitude', 'longitude']) {
+                if (String(form[key]).trim() === '' || Number.isNaN(toNumber(form[key]))) {
+                    error.value = 'Indica la latitud y la longitud de la estación.'
+                    return
+                }
             }
 
             const body = {
